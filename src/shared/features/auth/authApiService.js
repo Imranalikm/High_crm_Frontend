@@ -56,6 +56,8 @@ export async function registerUser(payload) {
     password: payload.password,
     country: payload.country,
     phone: payload.phone,
+    referralCode: payload.referralCode,
+    referralCapturedAt: payload.referralCapturedAt,
   });
   return data?.data ?? data;
 }

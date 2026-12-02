@@ -30,6 +30,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useRegisterUser, useSendOtp, useVerifyOtp, useLoginUser, useForgotPassword, useResetPassword, useCreateDemoAccount } from '../useAuthHooks';
 import { COUNTRIES } from '@/config/constants/COUNTRIES';
 import { fetchDemoStatus } from '../authApiService';
+import { clearStoredReferral, getStoredReferral } from '../referral';
 
 /* --------------------------------------------------------------------------
    PASSWORD STRENGTH UTILITY
@@ -1143,9 +1144,13 @@ const RegisterForm = React.forwardRef(({ onError, shake, mode, isActive }, ref) 
     }
   }, [countryValue, setValue]);
 
+  // Read once: set from an IB's ?ref= link, possibly on an earlier visit.
+  const [referral] = useState(() => getStoredReferral());
+
   /* TanStack Query mutation */
   const { mutate: doRegister, isPending: registering } = useRegisterUser({
     onSuccess: (_data, variables) => {
+      clearStoredReferral();
       setRegisteredEmail(variables.email);
       setStep('otp');
       onError('');
@@ -1163,6 +1168,8 @@ const RegisterForm = React.forwardRef(({ onError, shake, mode, isActive }, ref) 
       password: data.password,
       country: data.country,
       phone: data.countryCode + data.phone,
+      referralCode: referral?.code,
+      referralCapturedAt: referral?.capturedAt,
     });
   };
 
@@ -1184,6 +1191,14 @@ const RegisterForm = React.forwardRef(({ onError, shake, mode, isActive }, ref) 
       {/* ─── STEP 1: Registration Form ─── */}
       {step === 'form' && (
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {referral && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: 'rgba(255, 255, 255, 0.55)' }}>
+              Referred by
+              <span style={{ padding: '2px 9px', borderRadius: 999, background: 'rgba(167, 139, 250, 0.14)', border: '1px solid rgba(167, 139, 250, 0.3)', color: '#c4b5fd', fontFamily: "'IBM Plex Mono', monospace", fontWeight: 600, letterSpacing: '0.04em' }}>
+                {referral.code}
+              </span>
+            </div>
+          )}
           {/* Row 1: Name & Email */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {/* Full name */}

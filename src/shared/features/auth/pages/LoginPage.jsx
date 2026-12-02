@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import AuthBackground from '../components/AuthBackground';
 import AuthForm from '../components/AuthForm';
+import { getStoredReferral } from '../referral';
 
 /* ────────────────────────────────────────────────────────────
    GLOBAL STYLES
@@ -349,7 +350,8 @@ const AUTH_CSS = `
 export function LoginPage() {
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState('login');
+  // Someone arriving from an IB's referral link is here to sign up.
+  const [mode, setMode] = useState(() => (getStoredReferral() ? 'signup' : 'login'));
 
   useEffect(() => {
     if (isAuthenticated && user)
