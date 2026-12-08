@@ -63,6 +63,7 @@ import { PaymentMethodsPage } from '@/client/features/client-finance/pages/Payme
 import { LimitsFeesPage } from '@/client/features/client-finance/pages/LimitsFeesPage';
 import { ClientTransactionsPage } from '@/client/features/client-finance/pages/ClientTransactionsPage';
 import { ClientAccountsPage } from '@/client/features/client-accounts/ClientAccountsPage';
+import { ClientTradingPage } from '@/client/features/client-trading/pages/ClientTradingPage';
 import { SupportTicketsPage } from '@/client/features/client-support/pages/SupportTicketsPage';
 import { ClientTicketDetailPage } from '@/client/features/client-support/pages/TicketDetailPage';
 import { SupportOverviewPage } from '@/client/features/client-support/pages/SupportOverviewPage';
@@ -202,6 +203,8 @@ export const appRouter = createHashRouter([
     children: [
       { index: true, element: <ClientDashboardPage /> },
       { path: 'accounts', element: <ClientAccountsPage /> },
+      { path: 'trading', element: <ClientTradingPage /> },
+      { path: 'trading/:tab', element: <ClientTradingPage /> },
       { path: 'account', element: <Navigate to="/client/account/overview" replace /> },
       { path: 'account/:tab', element: <AccountCenterPage /> },
       { path: 'finance/wallets', element: <WalletsPage /> },

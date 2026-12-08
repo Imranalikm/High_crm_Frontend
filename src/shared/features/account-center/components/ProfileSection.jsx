@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { User, Mail, Globe, Save, Home, Landmark, CheckCircle, AlertTriangle, AlertOctagon, Sun, Moon, Palette, Check } from 'lucide-react';
 import { useAdminUi } from '@/app/providers/AdminUiProvider';
 
-const THEME_PRESETS = [
+export const THEME_PRESETS = [
   {
     id: 'obsidian',
     name: 'Digital Obsidian',

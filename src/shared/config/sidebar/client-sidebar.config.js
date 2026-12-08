@@ -21,17 +21,24 @@ import {
   MessageCircle,
   Bell,
   Monitor,
+  Activity,
+  Banknote,
+  Landmark,
+  Megaphone,
+  UserCog,
 } from 'lucide-react';
 
+// Grouped by what a client is doing: see the account, trade, move money, manage themselves, get help
 export const clientNavigationSections = [
-  { id: 'main',        label: 'My Hub' },
-  { id: 'trading',     label: 'Trading & Finance' },
-  { id: 'partnership', label: 'Partnership' },
-  { id: 'help',        label: 'Help & Settings' },
+  { id: 'main',    label: 'Overview' },
+  { id: 'trading', label: 'Trading' },
+  { id: 'funds',   label: 'Funds' },
+  { id: 'account', label: 'Account' },
+  { id: 'help',    label: 'Help' },
 ];
 
 export const clientNavigation = [
-  /* ── MAIN ── */
+  /* ── OVERVIEW ── */
   {
     id: 'client-dashboard',
     label: 'Dashboard',
@@ -39,39 +46,21 @@ export const clientNavigation = [
     path: '/client',
     navSection: 'main',
   },
-  {
-    id: 'client-kyc',
-    label: 'Verify Identity',
-    icon: ShieldCheck,
-    path: '/client/kyc',
-    navSection: 'main',
-    subItems: [
-      { id: 'client-kyc-upload',   label: 'Upload ID',       path: '/client/kyc/upload',  icon: UploadCloud },
-      { id: 'client-kyc-status',   label: 'Status',          path: '/client/kyc/status',  icon: Clock3 },
-    ],
-  },
 
-  /* ── TRADING & FINANCE ── */
+  /* ── TRADING ── */
   {
-    id: 'client-wallets',
-    label: 'My Wallets',
-    icon: Wallet,
-    path: '/client/finance/wallets',
+    id: 'client-trading',
+    label: 'My Trading',
+    icon: Activity,
+    path: '/client/trading',
     navSection: 'trading',
     subItems: [
-      { id: 'client-wallet-overview',  label: 'Overview',         path: '/client/finance/wallets',          icon: LayoutGrid      },
-      { id: 'client-deposit',          label: 'Deposit Funds',    path: '/client/finance/deposit',          icon: ArrowDownToLine },
-      { id: 'client-withdraw',         label: 'Withdraw',         path: '/client/finance/withdraw',         icon: ArrowUpFromLine },
-      { id: 'client-payment-methods',  label: 'Bank Account',  path: '/client/finance/payment-methods',  icon: CreditCard      },
-      // { id: 'client-limits',           label: 'Limits & Fees',    path: '/client/finance/limits',           icon: BarChart3       },
+      { id: 'client-trading-accounts',  label: 'Accounts',        path: '/client/trading',               icon: LayoutGrid },
+      { id: 'client-trading-positions', label: 'Open Positions',  path: '/client/trading/positions',     icon: Activity },
+      { id: 'client-trading-pending',   label: 'Pending Orders',  path: '/client/trading/pending',       icon: Clock3 },
+      { id: 'client-trading-orders',    label: 'Order History',   path: '/client/trading/orders',        icon: History },
+      { id: 'client-trading-history',   label: 'Trade History',   path: '/client/trading/history',       icon: BarChart3 },
     ],
-  },
-  {
-    id: 'client-transactions',
-    label: 'Transactions',
-    icon: History,
-    path: '/client/finance/transactions',
-    navSection: 'trading',
   },
   {
     id: 'client-mt5-accounts',
@@ -97,33 +86,84 @@ export const clientNavigation = [
     hidden: true,
   },
 
-  /* ── PARTNERSHIP ── */
+  /* ── FUNDS ── */
+  {
+    id: 'client-wallet-overview',
+    label: 'Wallets',
+    icon: Wallet,
+    path: '/client/finance/wallets',
+    navSection: 'funds',
+  },
+  {
+    id: 'client-deposit',
+    label: 'Deposit',
+    icon: ArrowDownToLine,
+    path: '/client/finance/deposit',
+    navSection: 'funds',
+  },
+  {
+    id: 'client-withdraw',
+    label: 'Withdraw',
+    icon: ArrowUpFromLine,
+    path: '/client/finance/withdraw',
+    navSection: 'funds',
+  },
+  {
+    id: 'client-transactions',
+    label: 'Transactions',
+    icon: Banknote,
+    path: '/client/finance/transactions',
+    navSection: 'funds',
+  },
+  {
+    id: 'client-payment-methods',
+    label: 'Bank Accounts',
+    icon: Landmark,
+    path: '/client/finance/payment-methods',
+    navSection: 'funds',
+  },
+
+  /* ── ACCOUNT ── */
+  {
+    id: 'client-kyc',
+    label: 'Verify Identity',
+    icon: ShieldCheck,
+    path: '/client/kyc',
+    navSection: 'account',
+    subItems: [
+      { id: 'client-kyc-upload',   label: 'Upload ID',       path: '/client/kyc/upload',  icon: UploadCloud },
+      { id: 'client-kyc-status',   label: 'Status',          path: '/client/kyc/status',  icon: Clock3 },
+    ],
+  },
+  {
+    id: 'client-settings',
+    label: 'Profile & Preferences',
+    icon: UserCog,
+    path: '/client/account/profile',
+    navSection: 'account',
+  },
+
+  /* ── PARTNERSHIP (not live yet) ── */
   {
     id: 'client-ib',
     label: 'IB Affiliate',
     icon: Share2,
     path: '/client/ib-system',
-    navSection: 'partnership',
+    navSection: 'account',
     hidden: true,
   },
 
-  /* ── HELP & SETTINGS ── */
+  /* ── HELP ── */
   {
     id: 'client-support',
-    label: 'Support Center',
+    label: 'Support',
     icon: LifeBuoy,
     path: '/client/support/tickets',
     navSection: 'help',
     subItems: [
-      { id: 'client-support-tickets',   label: 'My Tickets',        path: '/client/support/tickets',        icon: Inbox               },
+      { id: 'client-support-tickets',       label: 'My Tickets',     path: '/client/support/tickets',       icon: Inbox },
+      { id: 'client-support-kb',            label: 'Help Center',    path: '/client/support/kb',            icon: BookOpen },
+      { id: 'client-support-announcements', label: 'Announcements',  path: '/client/support/announcements', icon: Megaphone },
     ],
-  },
-
-  {
-    id: 'client-settings',
-    label: 'Preferences',
-    icon: Settings,
-    path: '/client/settings',
-    navSection: 'help',
   },
 ];

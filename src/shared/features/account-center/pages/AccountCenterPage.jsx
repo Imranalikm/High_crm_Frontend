@@ -13,6 +13,11 @@ import { SecuritySection } from '../components/SecuritySection';
 import { NotificationsSection } from '../components/NotificationsSection';
 import { ActivityLogSection } from '../components/ActivityLogSection';
 import { ApiKeysSection } from '../components/ApiKeysSection';
+import { ClientOverviewSection } from '@/client/features/client-account/ClientOverviewSection';
+import { ClientProfileSection } from '@/client/features/client-account/ClientProfileSection';
+import { ClientNotificationsSection } from '@/client/features/client-account/ClientNotificationsSection';
+import { ClientActivitySection } from '@/client/features/client-account/ClientActivitySection';
+import { ClientSecuritySection } from '@/client/features/client-account/ClientSecuritySection';
 
 export function AccountCenterPage() {
   const { user } = useAuth();
@@ -24,6 +29,16 @@ export function AccountCenterPage() {
 
   // Define tab items
   const tabItems = useMemo(() => {
+    // Clients: real data only. No fake sessions, 2FA or API keys until those exist.
+    if (!isAdminPortal) {
+      return [
+        { id: 'overview', label: 'Overview', icon: ShieldCheck },
+        { id: 'profile', label: 'Profile & Preferences', icon: User },
+        { id: 'notifications', label: 'Notifications', icon: Bell },
+        { id: 'security', label: 'Password', icon: Lock },
+        { id: 'activity', label: 'Activity', icon: History },
+      ];
+    }
     const items = [
       { id: 'overview', label: 'Overview', icon: ShieldCheck },
       { id: 'profile', label: 'Profile Details', icon: User },
@@ -38,14 +53,25 @@ export function AccountCenterPage() {
     }
 
     return items;
-  }, [user]);
+  }, [user, isAdminPortal]);
 
   // Set active tab based on param, defaulting to overview (or profile if accessed via settings path)
   const activeTabId = tabItems.some(item => item.id === tab)
     ? tab
     : (location.pathname.endsWith('/settings') ? 'profile' : 'overview');
 
+  const renderClientSection = () => {
+    switch (activeTabId) {
+      case 'profile': return <ClientProfileSection />;
+      case 'notifications': return <ClientNotificationsSection />;
+      case 'security': return <ClientSecuritySection />;
+      case 'activity': return <ClientActivitySection />;
+      default: return <ClientOverviewSection />;
+    }
+  };
+
   const renderActiveSection = () => {
+    if (!isAdminPortal) return renderClientSection();
     switch (activeTabId) {
       case 'overview':
         return <OverviewSection user={user} />;

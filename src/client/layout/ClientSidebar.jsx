@@ -7,7 +7,6 @@ import {
   Lock,
   Bell,
   History,
-  Key,
   ShieldCheck,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -237,12 +236,11 @@ export function ClientSidebar({ collapsed, isMobile }) {
   }
 
   const profileSubTabs = useMemo(() => [
-    { id: 'overview', label: 'Overview', path: '/client/account/overview', icon: ShieldCheck },
-    { id: 'profile', label: 'Profile Details', path: '/client/account/profile', icon: User },
-    { id: 'security', label: 'Security & 2FA', path: '/client/account/security', icon: Lock },
+    { id: 'overview', label: 'Account Overview', path: '/client/account/overview', icon: ShieldCheck },
+    { id: 'profile', label: 'Profile & Preferences', path: '/client/account/profile', icon: User },
     { id: 'notifications', label: 'Notifications', path: '/client/account/notifications', icon: Bell },
-    { id: 'activity', label: 'Activity Log', path: '/client/account/activity', icon: History },
-    { id: 'api-keys', label: 'API Keys', path: '/client/account/api-keys', icon: Key },
+    { id: 'security', label: 'Password', path: '/client/account/security', icon: Lock },
+    { id: 'activity', label: 'Activity', path: '/client/account/activity', icon: History },
   ], []);
 
   // Prefixed profile item for the collapsed hover flyout
