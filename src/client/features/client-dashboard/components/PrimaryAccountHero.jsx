@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, Eye, EyeOff, Plus, Star } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, Eye, EyeOff, Plus, Star, X } from 'lucide-react';
 import { money } from '@/client/features/client-account/useLoad';
 
 const num = (v) => Number(v) || 0;
@@ -33,46 +34,84 @@ function MarginGauge({ level }) {
   );
 }
 
+function AccountRows({ accounts, primary, onPick }) {
+  return accounts.map((a) => {
+    const current = a.login === primary.login;
+    return (
+      <button
+        key={a.login}
+        onClick={() => onPick(a.login)}
+        className={`flex w-full items-center gap-3 px-4 py-3 text-left transition active:bg-surface-elevated md:hover:bg-surface-elevated ${current ? 'bg-brand/[0.06]' : ''}`}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <span className="font-mono text-[13.5px] font-semibold">#{a.login}</span>
+            <span className="rounded px-1.5 py-0.5 text-[9px] font-black tracking-wider" style={{ color: a.accountType === 'DEMO' ? 'var(--warning)' : 'var(--positive)', background: `color-mix(in srgb, ${a.accountType === 'DEMO' ? 'var(--warning)' : 'var(--positive)'} 12%, transparent)` }}>
+              {a.accountType === 'DEMO' ? 'DEMO' : 'LIVE'}
+            </span>
+          </span>
+          <span className="mt-0.5 block truncate text-[11.5px] text-text-muted">{a.groupName || 'Standard'}</span>
+        </span>
+        <span className="shrink-0 text-right font-mono text-[12.5px] font-semibold">{money(a.equity)}</span>
+        <span className="flex w-4 shrink-0 justify-center">{current && <Check size={15} className="text-brand" />}</span>
+      </button>
+    );
+  });
+}
+
 function AccountSwitcher({ accounts, primary, onSelect, saving }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
-    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const close = (e) => {
+      if (e.target.closest?.('[data-switcher-sheet]')) return; // taps inside the mobile sheet are handled by its own buttons
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
 
   if (accounts.length < 2) return null;
+  const pick = (login) => { setOpen(false); if (login !== primary.login) onSelect(login); };
+
   return (
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
         disabled={saving}
+        aria-expanded={open}
         className="flex h-8 items-center gap-1.5 rounded-lg border border-border/40 bg-surface/60 px-2.5 text-[11.5px] font-semibold text-text-muted transition hover:border-brand/40 hover:text-text disabled:opacity-60"
       >
         Switch primary <ChevronDown size={13} className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>
+
+      {/* Desktop / tablet: popover under the button */}
       {open && (
-        <>
-          <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-[2px] md:hidden" onClick={() => setOpen(false)} />
-          <div className="fixed inset-x-3 bottom-3 z-[120] max-h-[70vh] overflow-y-auto rounded-2xl border border-border/40 bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl animate-fade-up md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:max-h-80 md:w-72 md:pb-0">
-            <p className="px-4 pb-1 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-muted/70 md:hidden">Choose primary account</p>
-            {accounts.map((a) => (
-              <button
-                key={a.login}
-                onClick={() => { setOpen(false); if (a.login !== primary.login) onSelect(a.login); }}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface-elevated"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-[13px] font-semibold">#{a.login}</span>
-                  <span className="block truncate text-[11.5px] text-text-muted">{a.accountType === 'DEMO' ? 'Demo' : 'Live'} · {a.groupName || 'Standard'} · {money(a.equity)}</span>
-                </span>
-                {a.login === primary.login && <Check size={15} className="shrink-0 text-brand" />}
-              </button>
-            ))}
+        <div className="absolute right-0 top-full z-30 mt-2 hidden max-h-80 w-72 overflow-y-auto rounded-xl border border-border/40 bg-surface shadow-2xl md:block">
+          <AccountRows accounts={accounts} primary={primary} onPick={pick} />
+        </div>
+      )}
+
+      {/* Phones: bottom sheet rendered on <body>, so no transformed parent can clip or offset it */}
+      {open && createPortal(
+        <div data-switcher-sheet className="fixed inset-0 z-[300] md:hidden">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-3xl border-t border-border/40 bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl animate-fade-up">
+            <div className="sticky top-0 bg-surface px-4 pb-2 pt-3">
+              <div className="mx-auto h-1 w-10 rounded-full bg-border/60" />
+              <div className="mt-3 flex items-center justify-between">
+                <p className="text-[14px] font-semibold">Primary account</p>
+                <button onClick={() => setOpen(false)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-elevated text-text-muted"><X size={15} /></button>
+              </div>
+              <p className="mt-0.5 text-[11.5px] text-text-muted">Shown on your dashboard.</p>
+            </div>
+            <AccountRows accounts={accounts} primary={primary} onPick={pick} />
           </div>
-        </>
+        </div>,
+        document.body,
       )}
     </div>
   );
