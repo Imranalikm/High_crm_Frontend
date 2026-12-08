@@ -6,6 +6,9 @@ export const accountApi = {
     const res = await apiClient.get('/panel/overview');
     return res?.data;
   },
+  async setPrimary(login) {
+    return apiClient.put('/panel/primary-account', { login });
+  },
   async preferences() {
     const res = await apiClient.get('/panel/preferences');
     return res?.data;

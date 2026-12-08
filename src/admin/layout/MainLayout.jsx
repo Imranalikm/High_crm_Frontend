@@ -6,6 +6,7 @@ import { Topbar } from './Topbar';
 import { Mt5AlertBanner } from './Mt5AlertBanner';
 import { CommandPalette } from '@/components/overlays/CommandPalette';
 import { UniversalDrawerContainer } from '@/shared/components/overlays';
+import { UpdateBanner } from '@/shared/features/app-update/UpdateBanner';
 
 export function MainLayout() {
   const { collapsed, isMobile, setCollapsed, theme, toggleTheme, effectiveSidebarWidth } = useAdminUi();
@@ -57,6 +58,7 @@ export function MainLayout() {
 
       <CommandPalette isOpen={cmdOpen} onClose={() => setCmdOpen(false)} />
       <UniversalDrawerContainer />
+      <UpdateBanner />
     </div>
   );
 }

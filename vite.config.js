@@ -6,9 +6,20 @@ import tailwind from '@tailwindcss/vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Unique per build. The bundle embeds it, and version.json (written next to index.html)
+// lets running tabs notice that a newer build has been deployed.
+const BUILD_ID = new Date().toISOString();
+const versionFile = () => ({
+  name: 'emit-version-json',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID }) });
+  },
+});
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwind()],
+  plugins: [react(), tailwind(), versionFile()],
+  define: { __APP_BUILD_ID__: JSON.stringify(BUILD_ID) },
   resolve: {
     alias: {
       '@/shared': path.resolve(__dirname, 'src/shared'),

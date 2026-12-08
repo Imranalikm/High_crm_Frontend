@@ -4,6 +4,7 @@ import { ClientSidebar } from './ClientSidebar';
 import { ClientTopbar } from './ClientTopbar';
 import { useAdminUi } from '@/app/providers/AdminUiProvider';
 import { UniversalDrawerContainer } from '@/shared/components/overlays';
+import { UpdateBanner } from '@/shared/features/app-update/UpdateBanner';
 
 export function ClientLayout() {
   const { collapsed, isMobile, setCollapsed, theme, toggleTheme } = useAdminUi();
@@ -40,6 +41,7 @@ export function ClientLayout() {
         </main>
       </div>
       <UniversalDrawerContainer />
+      <UpdateBanner />
     </div>
   );
 }

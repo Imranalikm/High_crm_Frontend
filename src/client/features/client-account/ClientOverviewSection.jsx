@@ -55,7 +55,7 @@ export function ClientOverviewSection() {
     <LoadState loading={loading} error={error} onRetry={reload}>
       {data && (() => {
         const kyc = KYC[data.kyc.status] || KYC.not_submitted;
-        const KycIcon = kyc.icon;
+        const KycIcon = kyc.Icon;
         const f = data.finance;
         return (
           <div className="flex flex-col gap-5 animate-fade-in">
