@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity, BarChart3, Clock3, Download, History, LayoutGrid, ListOrdered, RefreshCw, TrendingDown, TrendingUp, Wallet,
 } from 'lucide-react';
@@ -43,10 +43,10 @@ function Stat({ label, value, sub, color, Icon }) {
   return (
     <div className="rounded-[10px] border border-border/40 bg-surface-elevated p-4 shadow-card-subtle">
       <div className="flex items-center justify-between">
-        <span className="text-[10.5px] font-black uppercase tracking-[0.12em] text-text-muted">{label}</span>
+        <span className="text-[10px] sm:text-[10.5px] font-black uppercase tracking-[0.1em] sm:tracking-[0.12em] text-text-muted">{label}</span>
         {Icon && <Icon size={14} style={{ color: color || 'var(--text-muted)' }} />}
       </div>
-      <div className="mt-2 font-mono text-[22px] font-black tracking-[-0.03em] leading-none" style={{ color: color || 'var(--text)' }}>{value}</div>
+      <div className="mt-2 font-mono text-[18px] sm:text-[22px] font-black tracking-[-0.03em] leading-none" style={{ color: color || 'var(--text)' }}>{value}</div>
       {sub && <div className="mt-1.5 text-[11px] text-text-muted">{sub}</div>}
     </div>
   );
@@ -71,35 +71,62 @@ function DataTable({ columns, rows, empty, loading, error, footer }) {
   if (loading) return <div className="px-5 py-12 text-center text-[12.5px] text-text-muted">Loading…</div>;
   if (error) return <div className="px-5 py-12 text-center text-[12.5px] text-negative">{error}</div>;
   if (!rows.length) return <div className="px-5 py-12 text-center text-[12.5px] text-text-muted">{empty}</div>;
+  const cell = (c, r) => (c.render ? c.render(r) : r[c.key]);
+  const [head, ...rest] = columns;
+  const highlight = columns.find((c) => c.key === 'profit');
+  const body = rest.filter((c) => c !== highlight);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left">
-        <thead>
-          <tr className="border-b border-border/20">
-            {columns.map((c) => (
-              <th key={c.key} className={`px-4 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-text-muted ${c.align === 'right' ? 'text-right' : ''}`}>{c.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r._key ?? i} className="border-b border-border/10 last:border-0 hover:bg-text/[0.02]">
+    <>
+      {/* Phones: one card per row */}
+      <div className="divide-y divide-border/15 md:hidden">
+        {rows.map((r, i) => (
+          <div key={r._key ?? i} className="px-4 py-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-[14px] font-semibold text-text">{cell(head, r)}</span>
+              {highlight && <span className="shrink-0 font-mono text-[14px] font-bold">{cell(highlight, r)}</span>}
+            </div>
+            <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5">
+              {body.map((c) => (
+                <div key={c.key} className="min-w-0">
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-text-muted/70">{c.label}</dt>
+                  <dd className={`mt-0.5 truncate text-[12.5px] text-text ${c.mono ? 'font-mono' : ''}`}>{cell(c, r)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      {/* Tablet and desktop: full table */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[720px] text-left">
+          <thead>
+            <tr className="border-b border-border/20">
               {columns.map((c) => (
-                <td key={c.key} className={`px-4 py-2.5 text-[12.5px] text-text ${c.mono ? 'font-mono' : ''} ${c.align === 'right' ? 'text-right' : ''}`}>
-                  {c.render ? c.render(r) : r[c.key]}
-                </td>
+                <th key={c.key} className={`px-4 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-text-muted ${c.align === 'right' ? 'text-right' : ''}`}>{c.label}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-        {footer}
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r._key ?? i} className="border-b border-border/10 last:border-0 hover:bg-text/[0.02]">
+                {columns.map((c) => (
+                  <td key={c.key} className={`px-4 py-2.5 text-[12.5px] text-text ${c.mono ? 'font-mono' : ''} ${c.align === 'right' ? 'text-right' : ''}`}>
+                    {cell(c, r)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {footer}
+        </table>
+      </div>
+    </>
   );
 }
 
 function Toolbar({ children }) {
-  return <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-border/15">{children}</div>;
+  return <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:px-5 border-b border-border/15">{children}</div>;
 }
 
 const selectCls = 'h-8 rounded-[8px] border border-border/30 bg-bg px-2.5 text-[12px] text-text outline-none focus:border-brand/40 cursor-pointer';
@@ -386,7 +413,8 @@ export function ClientTradingPage() {
   const [rawAccounts, setRawAccounts] = useState([]);
   const [accLoading, setAccLoading] = useState(true);
   const [accError, setAccError] = useState('');
-  const [login, setLogin] = useState('');
+  const [searchParams] = useSearchParams();
+  const [login, setLogin] = useState(searchParams.get('login') || '');
   const { byLogin } = useLiveMt5Accounts();
 
   useEffect(() => {
@@ -405,24 +433,24 @@ export function ClientTradingPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border/10 pb-4">
         <div>
           <p className="text-section-eyebrow">Trading</p>
-          <h1 className="mt-0.5 font-heading text-[26px] font-semibold leading-tight tracking-[-0.03em] text-text">My Trading</h1>
-          <p className="mt-1 text-[12.5px] text-text-muted">Your MT5 accounts, open positions and history. Read-only: trade in your MT5 terminal.</p>
+          <h1 className="mt-0.5 font-heading text-[22px] sm:text-[26px] font-semibold leading-tight tracking-[-0.03em] text-text">My Trading</h1>
+          <p className="mt-1 hidden text-[12.5px] text-text-muted sm:block">Your MT5 accounts, open positions and history. Read-only: trade in your MT5 terminal.</p>
         </div>
         {accounts.length > 1 && active !== 'overview' && (
-          <select value={login} onChange={(e) => setLogin(e.target.value)} className={selectCls}>
+          <select value={login} onChange={(e) => setLogin(e.target.value)} className={`${selectCls} w-full sm:w-auto`}>
             <option value="">All accounts</option>
             {accounts.map((a) => <option key={a.login} value={a.login}>#{a.login} · {a.groupName || a.accountType}</option>)}
           </select>
         )}
       </div>
 
-      <div className="mb-5 flex gap-1 overflow-x-auto rounded-[10px] border border-border/30 bg-surface-elevated p-1">
+      <div className="mb-5 flex gap-1 overflow-x-auto rounded-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-border/30 bg-surface-elevated p-1">
         {TABS.map(({ id, label, Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => navigate(id === 'overview' ? '/client/trading' : `/client/trading/${id}`)}
-            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-[8px] px-3.5 py-2 text-[12.5px] font-semibold transition-colors ${active === id ? 'bg-brand text-text-on-accent' : 'text-text-muted hover:text-text'}`}
+            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-[8px] px-3.5 py-2.5 sm:py-2 text-[12.5px] font-semibold transition-colors ${active === id ? 'bg-brand text-text-on-accent' : 'text-text-muted hover:text-text'}`}
           >
             <Icon size={13} />
             {label}

@@ -9,7 +9,7 @@ export function UpdateBanner() {
   if (!updateReady || hidden) return null;
 
   return (
-    <div role="status" className="fixed bottom-5 left-1/2 z-[200] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-fade-up">
+    <div role="status" className="fixed bottom-24 left-1/2 z-[200] md:bottom-5 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-fade-up">
       <div className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-surface/95 p-3 pl-4 shadow-2xl backdrop-blur-xl">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">
           <RefreshCw size={16} />

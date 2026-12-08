@@ -4,6 +4,7 @@ import { ClientSidebar } from './ClientSidebar';
 import { ClientTopbar } from './ClientTopbar';
 import { useAdminUi } from '@/app/providers/AdminUiProvider';
 import { UniversalDrawerContainer } from '@/shared/components/overlays';
+import { ClientBottomNav } from './ClientBottomNav';
 import { UpdateBanner } from '@/shared/features/app-update/UpdateBanner';
 
 export function ClientLayout() {
@@ -36,11 +37,12 @@ export function ClientLayout() {
           setCollapsed={setCollapsed}
         />
 
-        <main className="flex-1 p-4 md:p-8 max-w-[1720px] w-full mx-auto animate-fade-in relative z-10">
+        <main className="flex-1 p-4 pb-28 md:p-8 md:pb-8 max-w-[1720px] w-full mx-auto animate-fade-in relative z-10">
           <Outlet />
         </main>
       </div>
       <UniversalDrawerContainer />
+      {isMobile && <ClientBottomNav />}
       <UpdateBanner />
     </div>
   );

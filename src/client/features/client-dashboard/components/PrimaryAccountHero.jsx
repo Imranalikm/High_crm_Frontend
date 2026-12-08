@@ -54,21 +54,25 @@ function AccountSwitcher({ accounts, primary, onSelect, saving }) {
         Switch primary <ChevronDown size={13} className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-xl border border-border/40 bg-surface shadow-2xl">
-          {accounts.map((a) => (
-            <button
-              key={a.login}
-              onClick={() => { setOpen(false); if (a.login !== primary.login) onSelect(a.login); }}
-              className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-surface-elevated"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block font-mono text-[12.5px] font-semibold">#{a.login}</span>
-                <span className="block truncate text-[11px] text-text-muted">{a.accountType === 'DEMO' ? 'Demo' : 'Live'} · {a.groupName || 'Standard'} · {money(a.equity)}</span>
-              </span>
-              {a.login === primary.login && <Check size={14} className="text-brand" />}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-[2px] md:hidden" onClick={() => setOpen(false)} />
+          <div className="fixed inset-x-3 bottom-3 z-[120] max-h-[70vh] overflow-y-auto rounded-2xl border border-border/40 bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl animate-fade-up md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:max-h-80 md:w-72 md:pb-0">
+            <p className="px-4 pb-1 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-muted/70 md:hidden">Choose primary account</p>
+            {accounts.map((a) => (
+              <button
+                key={a.login}
+                onClick={() => { setOpen(false); if (a.login !== primary.login) onSelect(a.login); }}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface-elevated"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-[13px] font-semibold">#{a.login}</span>
+                  <span className="block truncate text-[11.5px] text-text-muted">{a.accountType === 'DEMO' ? 'Demo' : 'Live'} · {a.groupName || 'Standard'} · {money(a.equity)}</span>
+                </span>
+                {a.login === primary.login && <Check size={15} className="shrink-0 text-brand" />}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
@@ -80,7 +84,7 @@ export function PrimaryAccountHero({ name, accounts, primary, isDefault, onSelec
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const first = (name || 'Trader').split(' ')[0];
 
-  const shell = 'relative overflow-hidden rounded-2xl border border-border/40 p-5 md:p-7 shadow-card-subtle';
+  const shell = 'relative rounded-2xl border border-border/40 p-5 md:p-7 shadow-card-subtle';
   const bg = { background: 'radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 20%, transparent) 0%, transparent 55%), linear-gradient(135deg, var(--surface-elevated), var(--surface))' };
 
   if (!primary) {
@@ -100,7 +104,9 @@ export function PrimaryAccountHero({ name, accounts, primary, isDefault, onSelec
   const pos = floating >= 0;
   return (
     <section className={shell} style={bg}>
-      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-30 blur-3xl" style={{ background: 'var(--brand)' }} />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+        <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-30 blur-3xl" style={{ background: 'var(--brand)' }} />
+      </div>
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[12.5px] text-text-muted">{greeting}, {first}</p>
@@ -128,16 +134,16 @@ export function PrimaryAccountHero({ name, accounts, primary, isDefault, onSelec
       <div className="relative mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-text-muted/70">Equity</p>
-          <p className="mt-1 font-display text-[40px] font-semibold leading-none tracking-tight md:text-[48px]">{hidden ? '••••••' : money(primary.equity)}</p>
+          <p className="mt-1 font-display text-[34px] font-semibold leading-none tracking-tight sm:text-[40px] md:text-[48px]">{hidden ? '••••••' : money(primary.equity)}</p>
           <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[12px] font-semibold" style={{ color: pos ? 'var(--positive)' : 'var(--negative)', background: `color-mix(in srgb, ${pos ? 'var(--positive)' : 'var(--negative)'} 12%, transparent)` }}>
             {hidden ? '••••' : signed(floating)} <span className="font-sans text-[11px] font-medium opacity-70">floating P&amp;L</span>
           </p>
         </div>
-        <div className="flex gap-2.5">
-          <button onClick={() => navigate('/client/finance/deposit')} className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-5 text-[13px] font-semibold text-text-on-accent shadow-lg transition hover:bg-brand-hover">
+        <div className="flex w-full gap-2.5 md:w-auto">
+          <button onClick={() => navigate('/client/finance/deposit')} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[13px] font-semibold text-text-on-accent shadow-lg md:flex-none transition hover:bg-brand-hover">
             <ArrowDownToLine size={15} /> Deposit
           </button>
-          <button onClick={() => navigate('/client/finance/withdraw')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border/50 bg-surface/60 px-5 text-[13px] font-semibold transition hover:border-brand/40">
+          <button onClick={() => navigate('/client/finance/withdraw')} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-border/50 bg-surface/60 px-5 md:flex-none text-[13px] font-semibold transition hover:border-brand/40">
             <ArrowUpFromLine size={15} /> Withdraw
           </button>
         </div>
