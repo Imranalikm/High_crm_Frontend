@@ -16,7 +16,10 @@ const isIos = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent)
 let deferredPrompt = null;
 let registration = null;
 let updateSW = null;
-let state = { canInstall: false, iosHint: false, installed: isStandalone(), needRefresh: false, forceShow: false };
+// Browsers embedded in other apps (Instagram, Facebook, WhatsApp...) cannot add to the home screen
+const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|Snapchat|LinkedInApp|WhatsApp|GSA\//i.test(window.navigator.userAgent);
+
+let state = { inApp: false, canInstall: false, iosHint: false, installed: isStandalone(), needRefresh: false, forceShow: false };
 const listeners = new Set();
 const setState = (patch) => { state = { ...state, ...patch }; listeners.forEach((l) => l()); };
 
@@ -61,7 +64,7 @@ export function initPwa() {
     setState({ canInstall: true });
   });
   window.addEventListener('appinstalled', () => { deferredPrompt = null; setState({ canInstall: false, installed: true, forceShow: false }); });
-  if (!isStandalone() && isIos()) setState({ iosHint: true });
+  if (!isStandalone() && isIos()) setState({ iosHint: true, inApp: inAppBrowser() });
 
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     updateSW = registerSW({

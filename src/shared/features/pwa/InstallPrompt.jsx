@@ -5,12 +5,12 @@ import { usePwa } from './usePwa';
 
 /** "Install app" card: native prompt on Android/desktop Chrome, a how-to hint on iPhone. */
 export function InstallPrompt() {
-  const { canInstall, iosHint, installed, forceShow } = usePwa();
+  const { canInstall, iosHint, installed, forceShow, inApp } = usePwa();
   const [ready, setReady] = useState(false);
 
   // Do not greet people with a prompt the instant the page opens
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 12000);
+    const t = setTimeout(() => setReady(true), 4000);
     return () => clearTimeout(t);
   }, []);
 
@@ -27,7 +27,9 @@ export function InstallPrompt() {
             <p className="text-[11.5px] text-text-muted">Add the app to your home screen for faster, full-screen access.</p>
           ) : (
             <p className="text-[11.5px] leading-relaxed text-text-muted">
-              Tap <Share size={11} className="mx-0.5 inline -translate-y-px" /> <b>Share</b>, then <b>Add to Home Screen</b>.
+              {inApp
+                ? <>Open this page in <b>Safari</b> first, then tap <Share size={11} className="mx-0.5 inline -translate-y-px" /> <b>Share</b> → <b>Add to Home Screen</b>.</>
+                : <>Tap <Share size={11} className="mx-0.5 inline -translate-y-px" /> <b>Share</b> in the browser bar, then <b>Add to Home Screen</b>.</>}
             </p>
           )}
           {canInstall && (

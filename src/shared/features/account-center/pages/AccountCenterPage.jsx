@@ -13,6 +13,7 @@ import { SecuritySection } from '../components/SecuritySection';
 import { NotificationsSection } from '../components/NotificationsSection';
 import { ActivityLogSection } from '../components/ActivityLogSection';
 import { ApiKeysSection } from '../components/ApiKeysSection';
+import { InstallAppCard } from '@/shared/features/pwa/InstallAppCard';
 import { ClientOverviewSection } from '@/client/features/client-account/ClientOverviewSection';
 import { ClientProfileSection } from '@/client/features/client-account/ClientProfileSection';
 import { ClientNotificationsSection } from '@/client/features/client-account/ClientNotificationsSection';
@@ -131,6 +132,8 @@ export function AccountCenterPage() {
           })}
         </nav>
       )}
+
+      {!isAdminPortal && activeTabId === 'overview' && <InstallAppCard />}
 
       {/* Active Section Viewport */}
       <div className="w-full min-w-0">
