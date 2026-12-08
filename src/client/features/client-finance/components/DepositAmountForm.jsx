@@ -64,7 +64,7 @@ export function DepositAmountForm({
     <div className="flex flex-col gap-5">
       {/* MT5 Account selection */}
       <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           Select MT5 Account
         </label>
         <Mt5AccountSelector 
@@ -77,7 +77,7 @@ export function DepositAmountForm({
       {/* Currency (INR is offered for UPI and Indian bank transfers) */}
       {inrAvailable && (
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+          <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
             Pay in
           </label>
           <div className="flex gap-2">
@@ -90,7 +90,7 @@ export function DepositAmountForm({
                 style={{
                   background: currency === c ? 'color-mix(in srgb, var(--brand) 14%, transparent)' : 'var(--muted-surface)',
                   border: `1px solid ${currency === c ? 'color-mix(in srgb, var(--brand) 40%, transparent)' : 'transparent'}`,
-                  color: currency === c ? 'var(--brand)' : 'rgba(194,198,214,0.55)',
+                  color: currency === c ? 'var(--brand)' : 'color-mix(in srgb, var(--text-muted) 80%, transparent)',
                 }}
               >
                 {c === 'USD' ? '$ USD' : '₹ INR'}
@@ -102,13 +102,13 @@ export function DepositAmountForm({
 
       {/* Amount input */}
       <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           {isInr ? 'Amount you are paying (INR)' : 'Deposit Amount (USD)'}
         </label>
         <div className="relative">
           <span
             className="absolute left-4 top-1/2 -translate-y-1/2 font-mono font-bold text-[22px]"
-            style={{ color: 'rgba(194,198,214,0.35)' }}
+            style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}
           >
             {sym}
           </span>
@@ -122,7 +122,7 @@ export function DepositAmountForm({
             className="w-full h-16 pl-10 pr-5 rounded-[13px] font-mono font-black text-[24px] tracking-[-0.03em] outline-none transition-all duration-200"
             style={{
               background: 'var(--muted-surface)',
-              border: `1.5px solid ${amount && belowMin ? 'color-mix(in srgb, var(--negative) 45%, transparent)' : 'rgba(173,198,255,0.09)'}`,
+              border: `1.5px solid ${amount && belowMin ? 'color-mix(in srgb, var(--negative) 45%, transparent)' : 'color-mix(in srgb, var(--brand) 9%, transparent)'}`,
               color: 'var(--text)',
               caretColor: 'var(--brand)',
             }}
@@ -153,7 +153,7 @@ export function DepositAmountForm({
               border: `1px solid ${amount === v
                 ? 'color-mix(in srgb, var(--brand) 30%, transparent)'
                 : 'transparent'}`,
-              color: amount === v ? 'var(--brand)' : 'rgba(194,198,214,0.55)',
+              color: amount === v ? 'var(--brand)' : 'color-mix(in srgb, var(--text-muted) 80%, transparent)',
             }}
           >
             {sym}{Number(v).toLocaleString('en-US')}
@@ -168,7 +168,7 @@ export function DepositAmountForm({
           style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 12%, transparent)' }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px]" style={{ color: 'rgba(194,198,214,0.55)' }}>Rate</span>
+            <span className="text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>Rate</span>
             <span className="font-mono text-[12.5px] font-semibold text-text">1 USD = ₹{Number(usdInrRate).toLocaleString('en-IN', { maximumFractionDigits: 4 })}</span>
           </div>
           {isConverted ? (
@@ -187,7 +187,7 @@ export function DepositAmountForm({
               Convert ₹{num.toLocaleString('en-IN')} to USD
             </button>
           )}
-          <p className="text-[11px]" style={{ color: 'rgba(194,198,214,0.45)' }}>
+          <p className="text-[11px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
             The rate is locked when you submit. The USD amount is what is credited to your MT5 account after approval.
           </p>
         </div>
@@ -199,7 +199,7 @@ export function DepositAmountForm({
           className="rounded-[12px] p-4 flex flex-col gap-2 animate-in fade-in duration-200"
           style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 12%, transparent)' }}
         >
-          <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+          <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
             Fee Breakdown
           </p>
           {[
@@ -208,7 +208,7 @@ export function DepositAmountForm({
             { label: 'Net Credit', value: `$${netCredit.toFixed(2)}`,  color: 'var(--positive)', bold: true },
           ].map((row) => (
             <div key={row.label} className="flex items-center justify-between">
-              <span className="text-[12px]" style={{ color: 'rgba(194,198,214,0.55)' }}>{row.label}</span>
+              <span className="text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>{row.label}</span>
               <span
                 className={`font-mono text-[13px] ${row.bold ? 'font-black' : 'font-semibold'}`}
                 style={{ color: row.color }}
@@ -223,7 +223,7 @@ export function DepositAmountForm({
       {/* Info note */}
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px]"
-        style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', color: 'rgba(194,198,214,0.6)' }}
+        style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}
       >
         <Info size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--brand)' }} strokeWidth={2} />
         <span>

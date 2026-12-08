@@ -79,8 +79,8 @@ export function PaymentMethodForm({ type, setType, form, setForm }) {
                   border: `1px solid ${isActive ? `color-mix(in srgb, var(--${t.color}) 22%, transparent)` : 'transparent'}`,
                 }}
               >
-                <Icon size={18} style={{ color: isActive ? cssColor : 'rgba(194,198,214,0.4)' }} strokeWidth={1.8} />
-                <span className="text-[10.5px] font-bold text-center leading-tight" style={{ color: isActive ? cssColor : 'rgba(194,198,214,0.5)' }}>
+                <Icon size={18} style={{ color: isActive ? cssColor : 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }} strokeWidth={1.8} />
+                <span className="text-[10.5px] font-bold text-center leading-tight" style={{ color: isActive ? cssColor : 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
                   {t.label}
                 </span>
               </button>

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import { useAppUpdate } from './useAppUpdate';
+import { applyUpdate } from '../pwa/pwa';
 
 /** Floating prompt shown when a new version of the app has been deployed. */
 export function UpdateBanner() {
   const { updateReady } = useAppUpdate();
   const [hidden, setHidden] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!updateReady || hidden) return null;
 
   return (
@@ -19,10 +21,10 @@ export function UpdateBanner() {
           <p className="text-[11.5px] text-text-muted">Refresh to get the latest improvements.</p>
         </div>
         <button
-          onClick={() => window.location.reload()}
+          onClick={() => { setBusy(true); applyUpdate(); }}
           className="h-9 shrink-0 rounded-xl bg-brand px-4 text-[12.5px] font-semibold text-text-on-accent transition hover:bg-brand-hover"
         >
-          Refresh
+          {busy ? 'Updating…' : 'Refresh'}
         </button>
         <button onClick={() => setHidden(true)} aria-label="Dismiss" className="shrink-0 rounded-lg p-1.5 text-text-muted hover:bg-surface-elevated hover:text-text">
           <X size={14} />

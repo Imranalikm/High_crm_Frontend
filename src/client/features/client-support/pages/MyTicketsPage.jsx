@@ -66,7 +66,7 @@ function KpiCard({ label, value, accent, Icon, sub }) {
     <div className="relative rounded-[16px] border border-border/35 bg-surface-elevated p-5 shadow-card-subtle overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300 group">
       {/* Accent Top Bar */}
       <div className="absolute top-0 left-0 h-[2.5px] w-full" style={{ backgroundColor: accent }} />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-[11.5px] font-black uppercase tracking-[0.08em] text-text-muted/65 font-heading">
           {label}
         </span>

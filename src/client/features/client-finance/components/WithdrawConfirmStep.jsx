@@ -33,7 +33,7 @@ export function WithdrawConfirmStep({ method, amount, onSubmit, isSubmitting }) 
           <h3 className="font-heading font-black text-[20px] tracking-[-0.04em]" style={{ color: 'var(--text)' }}>
             Request Submitted!
           </h3>
-          <p className="text-[13px] mt-1.5" style={{ color: 'rgba(194,198,214,0.55)' }}>
+          <p className="text-[13px] mt-1.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
             Your withdrawal is being reviewed. You'll receive an email confirmation shortly.
           </p>
         </div>
@@ -42,7 +42,7 @@ export function WithdrawConfirmStep({ method, amount, onSubmit, isSubmitting }) 
           style={{ background: 'var(--muted-surface)', border: '1px solid var(--border)' }}
         >
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'rgba(194,198,214,0.4)' }}>
+            <p className="text-[10px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
               Reference ID
             </p>
             <p className="font-mono font-bold text-[15px]" style={{ color: 'var(--brand)' }}>
@@ -84,7 +84,7 @@ export function WithdrawConfirmStep({ method, amount, onSubmit, isSubmitting }) 
         style={{ background: 'var(--muted-surface)', border: '1px solid var(--border)' }}
       >
         <div className="px-4 py-3" style={{ borderBottom: '1px solid rgba(66,71,84,0.12)' }}>
-          <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+          <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
             Review Your Withdrawal
           </p>
         </div>
@@ -97,7 +97,7 @@ export function WithdrawConfirmStep({ method, amount, onSubmit, isSubmitting }) 
             className="flex items-center justify-between px-4 py-3"
             style={{ borderBottom: i < arr.length - 1 ? '1px solid rgba(66,71,84,0.08)' : 'none' }}
           >
-            <span className="text-[12.5px]" style={{ color: 'rgba(194,198,214,0.5)' }}>{row.label}</span>
+            <span className="text-[12.5px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>{row.label}</span>
             <span
               className={`font-mono text-[13px] ${row.bold ? 'font-black' : 'font-semibold'}`}
               style={{ color: row.color ?? 'var(--text)' }}

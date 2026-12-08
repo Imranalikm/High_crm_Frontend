@@ -326,13 +326,13 @@ export function TransactionDetailDrawer({ transaction, open, onClose, triggerToa
           <div className="flex gap-1.5">
             <button
               onClick={() => copyToClipboard(transaction.id, 'Transaction ID')}
-              className="h-8 px-3 text-[11px] rounded-[7px] border border-border/20 bg-transparent text-text-muted font-bold cursor-pointer hover:bg-white/5 transition-all flex items-center gap-1.5"
+              className="h-8 px-3 text-[11px] rounded-[7px] border border-border/20 bg-transparent text-text-muted font-bold cursor-pointer hover:bg-text/5 transition-all flex items-center gap-1.5"
             >
               <Copy size={11} /> Copy ID
             </button>
             <button
               onClick={() => triggerToast?.('Receipt download started...')}
-              className="h-8 px-3 text-[11px] rounded-[7px] border border-border/20 bg-transparent text-text-muted font-bold cursor-pointer hover:bg-white/5 transition-all flex items-center gap-1.5"
+              className="h-8 px-3 text-[11px] rounded-[7px] border border-border/20 bg-transparent text-text-muted font-bold cursor-pointer hover:bg-text/5 transition-all flex items-center gap-1.5"
             >
               <Download size={11} /> Download PDF
             </button>

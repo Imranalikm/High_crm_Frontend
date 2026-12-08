@@ -7,7 +7,7 @@ function AccountPicker({ accounts, selectedId, onSelect }) {
   if (!accounts || accounts.length < 2) return null;
   return (
     <div className="flex flex-col gap-2 w-full text-left">
-      <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+      <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
         Choose an account to pay into
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -26,7 +26,7 @@ function AccountPicker({ accounts, selectedId, onSelect }) {
             >
               <div
                 className="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center"
-                style={{ borderColor: active ? 'var(--brand)' : 'rgba(194,198,214,0.2)' }}
+                style={{ borderColor: active ? 'var(--brand)' : 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}
               >
                 {active && <div className="w-2 h-2 rounded-full" style={{ background: 'var(--brand)' }} />}
               </div>
@@ -45,7 +45,7 @@ function InrNotice({ currency, amount, usdInrRate }) {
   return (
     <div
       className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px] text-left w-full"
-      style={{ background: 'color-mix(in srgb, var(--brand) 6%, transparent)', color: 'rgba(194,198,214,0.65)' }}
+      style={{ background: 'color-mix(in srgb, var(--brand) 6%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}
     >
       <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--brand)' }} strokeWidth={2} />
       <span>
@@ -76,7 +76,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
     return (
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px]"
-        style={{ background: 'color-mix(in srgb, var(--negative) 7%, transparent)', color: 'rgba(194,198,214,0.75)' }}
+        style={{ background: 'color-mix(in srgb, var(--negative) 7%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 90%, transparent)' }}
       >
         <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--negative)' }} strokeWidth={2} />
         <span>Bank details could not be loaded. Please refresh the page or contact support before sending money.</span>
@@ -93,7 +93,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
 
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px]"
-        style={{ background: 'color-mix(in srgb, var(--warning) 7%, transparent)', color: 'rgba(194,198,214,0.65)' }}
+        style={{ background: 'color-mix(in srgb, var(--warning) 7%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}
       >
         <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} strokeWidth={2} />
         <span>
@@ -117,7 +117,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
             }}
           >
             <div>
-              <p className="text-[9.5px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'rgba(194,198,214,0.35)' }}>
+              <p className="text-[9.5px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}>
                 {d.label}
               </p>
               <p
@@ -131,7 +131,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
               onClick={() => handleCopy(d.label, d.value)}
               className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-[7px] transition-all duration-150 cursor-pointer"
               style={{
-                color: copied === d.label ? 'var(--positive)' : 'rgba(194,198,214,0.45)',
+                color: copied === d.label ? 'var(--positive)' : 'color-mix(in srgb, var(--text-muted) 76%, transparent)',
                 background: copied === d.label ? 'color-mix(in srgb, var(--positive) 8%, transparent)' : 'transparent',
               }}
             >
@@ -144,7 +144,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
 
       {/* Proof upload */}
       <div className="flex flex-col gap-2">
-        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           Upload Payment Proof <span style={{ color: 'var(--negative, #ef4444)' }}>(Required)</span>
         </p>
         {proofFile ? (
@@ -160,8 +160,8 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
             </div>
             <button
               onClick={() => onProofUpload(null)}
-              className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-[rgba(255,255,255,0.05)]"
-              style={{ color: 'rgba(194,198,214,0.5)' }}
+              className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-text/5"
+              style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}
             >
               <X size={14} />
             </button>
@@ -170,13 +170,13 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
           <label
             id="deposit-proof-upload"
             className="flex flex-col items-center gap-2 p-5 rounded-[12px] border-2 border-dashed cursor-pointer transition-all duration-200 hover:scale-[1.01]"
-            style={{ borderColor: 'rgba(173,198,255,0.15)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
+            style={{ borderColor: 'color-mix(in srgb, var(--brand) 15%, transparent)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
           >
-            <Upload size={22} style={{ color: 'rgba(194,198,214,0.35)' }} strokeWidth={1.5} />
-            <span className="text-[12px] font-medium" style={{ color: 'rgba(194,198,214,0.5)' }}>
+            <Upload size={22} style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }} strokeWidth={1.5} />
+            <span className="text-[12px] font-medium" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
               Click to upload receipt or screenshot
             </span>
-            <span className="text-[10.5px]" style={{ color: 'rgba(194,198,214,0.3)' }}>
+            <span className="text-[10.5px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}>
               JPG, PNG or PDF — max 5MB
             </span>
             <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { if (e.target.files[0]) onProofUpload(e.target.files[0]); }} />
@@ -191,7 +191,7 @@ function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, p
 function ProofUpload({ id, onProofUpload, proofFile }) {
   return (
     <div className="flex flex-col gap-2 w-full text-left">
-      <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+      <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
         Upload Payment Proof <span style={{ color: 'var(--negative, #ef4444)' }}>(Required)</span>
       </p>
       {proofFile ? (
@@ -207,8 +207,8 @@ function ProofUpload({ id, onProofUpload, proofFile }) {
           </div>
           <button
             onClick={() => onProofUpload(null)}
-            className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-[rgba(255,255,255,0.05)]"
-            style={{ color: 'rgba(194,198,214,0.5)' }}
+            className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-text/5"
+            style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}
           >
             <X size={14} />
           </button>
@@ -217,13 +217,13 @@ function ProofUpload({ id, onProofUpload, proofFile }) {
         <label
           id={id}
           className="flex flex-col items-center gap-2 p-5 rounded-[12px] border-2 border-dashed cursor-pointer transition-all duration-200 hover:scale-[1.01]"
-          style={{ borderColor: 'rgba(173,198,255,0.15)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
+          style={{ borderColor: 'color-mix(in srgb, var(--brand) 15%, transparent)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
         >
-          <Upload size={22} style={{ color: 'rgba(194,198,214,0.35)' }} strokeWidth={1.5} />
-          <span className="text-[12px] font-medium" style={{ color: 'rgba(194,198,214,0.5)' }}>
+          <Upload size={22} style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }} strokeWidth={1.5} />
+          <span className="text-[12px] font-medium" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
             Click to upload receipt or screenshot
           </span>
-          <span className="text-[10.5px]" style={{ color: 'rgba(194,198,214,0.3)' }}>
+          <span className="text-[10.5px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}>
             JPG, PNG or PDF — max 5MB
           </span>
           <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { if (e.target.files[0]) onProofUpload(e.target.files[0]); }} />
@@ -248,7 +248,7 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
   return (
     <div className="flex flex-col gap-4 items-center text-center">
       <div className="flex flex-col gap-1.5">
-        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           Network
         </p>
         <span
@@ -268,12 +268,12 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
           <div className="p-3 rounded-[12px] bg-white">
             <img src={getUploadUrl(wallet.qrImage)} alt={`USDT ${USDT_NETWORK} deposit QR code`} className="w-48 h-48 object-contain" />
           </div>
-          <p className="text-[12px]" style={{ color: 'rgba(194,198,214,0.6)' }}>
+          <p className="text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}>
             Scan this QR code with your wallet app, or copy the address below.
           </p>
         </>
       ) : (
-        <p className="text-[12px]" style={{ color: 'rgba(194,198,214,0.6)' }}>
+        <p className="text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}>
           Copy the wallet address below into your wallet app.
         </p>
       )}
@@ -283,7 +283,7 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
         style={{ background: 'var(--muted-surface)', border: '1px solid var(--border)' }}
       >
         <div className="min-w-0">
-          <p className="text-[9.5px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'rgba(194,198,214,0.35)' }}>
+          <p className="text-[9.5px] font-black uppercase tracking-[0.14em] mb-0.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}>
             USDT Address ({USDT_NETWORK})
           </p>
           <p className="font-mono text-[12.5px] font-bold break-all" style={{ color: 'var(--text)' }}>
@@ -294,7 +294,7 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
           onClick={handleCopy}
           className="shrink-0 flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-[7px] transition-all duration-150 cursor-pointer"
           style={{
-            color: copied ? 'var(--positive)' : 'rgba(194,198,214,0.45)',
+            color: copied ? 'var(--positive)' : 'color-mix(in srgb, var(--text-muted) 76%, transparent)',
             background: copied ? 'color-mix(in srgb, var(--positive) 8%, transparent)' : 'transparent',
           }}
         >
@@ -305,7 +305,7 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
 
       <div
         className="flex items-start gap-2 p-3 rounded-[9px] text-[11.5px] text-left w-full"
-        style={{ background: 'color-mix(in srgb, var(--warning) 6%, transparent)', color: 'rgba(194,198,214,0.6)' }}
+        style={{ background: 'color-mix(in srgb, var(--warning) 6%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}
       >
         <AlertCircle size={12} className="shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} strokeWidth={2} />
         <span>
@@ -335,7 +335,7 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
         <p className="text-[14px] font-semibold mb-1" style={{ color: 'var(--text)' }}>
           Pay with any UPI app
         </p>
-        <p className="text-[12.5px] max-w-sm leading-relaxed" style={{ color: 'rgba(194,198,214,0.6)' }}>
+        <p className="text-[12.5px] max-w-sm leading-relaxed" style={{ color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}>
           {upi.qrImage ? 'Scan the QR code or pay' : 'Pay'} to the UPI ID below for your deposit of <strong style={{ color: 'var(--text)' }}>{currency === 'INR' ? '₹' : '$'}{parseFloat(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>.
         </p>
       </div>
@@ -347,7 +347,7 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
       )}
 
       <div className="w-full text-left">
-        <p className="text-[10px] font-black uppercase tracking-[0.14em] mb-1.5" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <p className="text-[10px] font-black uppercase tracking-[0.14em] mb-1.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           UPI ID
         </p>
         <div
@@ -370,7 +370,7 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
           </button>
         </div>
         {payeeName && (
-          <p className="text-[11px] mt-1.5" style={{ color: 'rgba(194,198,214,0.5)' }}>
+          <p className="text-[11px] mt-1.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
             Payee: <strong style={{ color: 'var(--text)' }}>{payeeName}</strong>
           </p>
         )}
@@ -380,7 +380,7 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
 
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[11.5px] text-left w-full"
-        style={{ background: 'color-mix(in srgb, var(--warning) 7%, transparent)', color: 'rgba(194,198,214,0.65)' }}
+        style={{ background: 'color-mix(in srgb, var(--warning) 7%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 86%, transparent)' }}
       >
         <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} strokeWidth={2} />
         <span>
@@ -390,7 +390,7 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
 
       {/* Proof upload */}
       <div className="flex flex-col gap-2 w-full text-left">
-        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           Upload Payment Proof <span style={{ color: 'var(--negative, #ef4444)' }}>(Required)</span>
         </p>
         {proofFile ? (
@@ -406,8 +406,8 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
             </div>
             <button
               onClick={() => onProofUpload(null)}
-              className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-[rgba(255,255,255,0.05)]"
-              style={{ color: 'rgba(194,198,214,0.5)' }}
+              className="shrink-0 p-1.5 rounded-[6px] transition-colors cursor-pointer hover:bg-text/5"
+              style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}
             >
               <X size={14} />
             </button>
@@ -416,13 +416,13 @@ function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, pro
           <label
             id="deposit-proof-upload-upi"
             className="flex flex-col items-center gap-2 p-5 rounded-[12px] border-2 border-dashed cursor-pointer transition-all duration-200 hover:scale-[1.01]"
-            style={{ borderColor: 'rgba(173,198,255,0.15)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
+            style={{ borderColor: 'color-mix(in srgb, var(--brand) 15%, transparent)', background: 'color-mix(in srgb, var(--brand) 3%, transparent)' }}
           >
-            <Upload size={22} style={{ color: 'rgba(194,198,214,0.35)' }} strokeWidth={1.5} />
-            <span className="text-[12px] font-medium" style={{ color: 'rgba(194,198,214,0.5)' }}>
+            <Upload size={22} style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }} strokeWidth={1.5} />
+            <span className="text-[12px] font-medium" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
               Click to upload receipt or screenshot
             </span>
-            <span className="text-[10.5px]" style={{ color: 'rgba(194,198,214,0.3)' }}>
+            <span className="text-[10.5px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}>
               JPG, PNG or PDF — max 5MB
             </span>
             <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { if (e.target.files[0]) onProofUpload(e.target.files[0]); }} />
@@ -444,7 +444,7 @@ export function DepositInstructions({ method, accounts = [], selectedAccountId, 
     return (
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px]"
-        style={{ background: 'color-mix(in srgb, var(--negative) 7%, transparent)', color: 'rgba(194,198,214,0.75)' }}
+        style={{ background: 'color-mix(in srgb, var(--negative) 7%, transparent)', color: 'color-mix(in srgb, var(--text-muted) 90%, transparent)' }}
       >
         <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--negative)' }} strokeWidth={2} />
         <span>Payment details could not be loaded. Please refresh the page or contact support before sending money.</span>

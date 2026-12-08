@@ -13,7 +13,7 @@ export function Button({
   const variants = {
     primary:   'bg-primary text-text-on-accent border-primary/20 hover:bg-primary-strong',
     secondary: 'bg-surface-elevated border-border/20 text-text-muted hover:text-text hover:bg-surface-bright',
-    ghost:     'bg-transparent border-transparent text-text-muted hover:text-text hover:bg-white/5',
+    ghost:     'bg-transparent border-transparent text-text-muted hover:text-text hover:bg-text/5',
     danger:    'bg-negative text-white border-negative/20 hover:bg-negative/90',
     warning:   'bg-warning/[0.12] text-warning border-warning/25 hover:bg-warning/20',
     success:   'bg-positive/[0.12] text-positive border-positive/25 hover:bg-positive/20',

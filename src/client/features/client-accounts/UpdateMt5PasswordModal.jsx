@@ -81,7 +81,7 @@ export function UpdateMt5PasswordModal({ open, accountId, onClose, onSuccess }) 
           <button 
             onClick={onClose}
             disabled={loading}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-text-muted hover:text-text transition-colors"
+            className="w-8 h-8 rounded-full bg-text/5 hover:bg-text/10 flex items-center justify-center text-text-muted hover:text-text transition-colors"
           >
             <X size={16} />
           </button>
@@ -152,7 +152,7 @@ export function UpdateMt5PasswordModal({ open, accountId, onClose, onSuccess }) 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-[42px] bg-brand text-white rounded-[10px] font-semibold text-[13px] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100"
+              className="w-full h-[42px] bg-brand text-text-on-accent rounded-[10px] font-semibold text-[13px] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100"
             >
               {loading ? (
                 <><Loader2 size={16} className="animate-spin" /> Updating...</>

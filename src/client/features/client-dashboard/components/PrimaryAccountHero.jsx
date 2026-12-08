@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { formatLeverage } from '@/shared/utils/formatLeverage';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, Eye, EyeOff, Plus, Star, X } from 'lucide-react';
@@ -155,7 +156,7 @@ export function PrimaryAccountHero({ name, accounts, primary, isDefault, onSelec
             </span>
             <span className="font-mono text-[13px] font-semibold">#{primary.login}</span>
             <span className="rounded-full border border-border/40 px-2 py-0.5 text-[10.5px] font-semibold text-text-muted">{primary.accountType === 'DEMO' ? 'Demo' : 'Live'}</span>
-            <span className="text-[11.5px] text-text-muted">{primary.groupName || 'Standard'}{primary.leverage ? ` · 1:${primary.leverage}` : ''}</span>
+            <span className="text-[11.5px] text-text-muted">{primary.groupName || 'Standard'}{primary.leverage ? ` · ${formatLeverage(primary.leverage)}` : ''}</span>
             <span className={`flex items-center gap-1 text-[11px] ${primary.isLive ? 'text-positive' : 'text-text-muted'}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${primary.isLive ? 'bg-positive animate-pulse' : 'bg-text-muted/50'}`} />
               {primary.isLive ? 'Live' : 'Last known'}

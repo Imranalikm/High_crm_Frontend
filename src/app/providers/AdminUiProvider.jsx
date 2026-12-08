@@ -33,6 +33,12 @@ export function AdminUiProvider({ children }) {
     }
   }, [colorTheme]);
 
+  // Browser / installed-app title bar follows the active theme
+  useEffect(() => {
+    const bg = getComputedStyle(window.document.documentElement).getPropertyValue('--bg').trim();
+    if (bg) window.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+  }, [theme, colorTheme]);
+
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 1024;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatLeverage } from '@/shared/utils/formatLeverage';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '@/components/layout/PageShell';
 import { Plus, Monitor, ShieldAlert, Activity, Copy, Wallet } from 'lucide-react';
@@ -32,7 +33,7 @@ function MobileAccountCard({ a, onCopy, onPassword, onTrade }) {
               <Copy size={13} />
             </button>
           </div>
-          <p className="mt-0.5 truncate text-[11.5px] text-text-muted">{a.groupName || 'Standard'} · {a.leverage ? (String(a.leverage).includes(':') ? a.leverage : `1:${a.leverage}`) : '1:100'}</p>
+          <p className="mt-0.5 truncate text-[11.5px] text-text-muted">{a.groupName || 'Standard'} · {formatLeverage(a.leverage, '1:100')}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <span className="rounded-md px-1.5 py-0.5 text-[9.5px] font-black tracking-wider" style={{ color: demo ? 'var(--warning)' : 'var(--positive)', background: `color-mix(in srgb, ${demo ? 'var(--warning)' : 'var(--positive)'} 12%, transparent)` }}>{demo ? 'DEMO' : 'LIVE'}</span>
@@ -129,7 +130,7 @@ export function ClientAccountsPage() {
       return val > max ? val : max;
     }, 0);
     
-    const maxLeverage = maxLeverageValue ? `1:${maxLeverageValue}` : 'N/A';
+    const maxLeverage = maxLeverageValue ? formatLeverage(maxLeverageValue) : 'N/A';
 
     return {
       totalBalance,
@@ -153,7 +154,7 @@ export function ClientAccountsPage() {
               setToast('Login ID copied to clipboard');
               setTimeout(() => setToast(''), 3000);
             }}
-            className="text-text-muted/30 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-white/5 transition-colors"
+            className="text-text-muted/30 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-text/5 transition-colors"
             title="Copy ID"
           >
             <Copy size={11} />
@@ -191,7 +192,7 @@ export function ClientAccountsPage() {
       label: 'Leverage',
       render: (val) => (
         <span className="text-[12.5px] text-text font-bold font-mono">
-          {val || '1:100'}
+          {formatLeverage(val, '1:100')}
         </span>
       )
     },

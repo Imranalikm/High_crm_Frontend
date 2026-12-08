@@ -159,10 +159,10 @@ export function PaymentMethodsPage() {
     <div className="space-y-6 animate-fade-up">
 
       {/* Page header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
           <p className="text-section-eyebrow">Financials</p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
             Bank Account
           </h1>
           <p className="text-[13.5px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
@@ -227,7 +227,7 @@ export function PaymentMethodsPage() {
         editMethod={editMethod}
       />
       {toast && (
-        <div className="fixed bottom-6 right-6 px-4 py-2.5 rounded-[9px] font-bold text-[12px] flex items-center gap-2 z-50 animate-fade-up shadow-xl"
+        <div className="fixed bottom-24 right-4 left-4 justify-center md:bottom-6 md:right-6 md:left-auto md:justify-start px-4 py-2.5 rounded-[9px] font-bold text-[12px] flex items-center gap-2 z-50 animate-fade-up shadow-xl"
              style={{ background: 'var(--warning)', color: 'var(--bg)' }}>
           <AlertTriangle size={14} />
           {toast}

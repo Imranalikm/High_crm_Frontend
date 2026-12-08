@@ -119,7 +119,7 @@ export function Mt5AccountSelector({ accounts: rawAccounts = [], selectedId, onS
                 onSelect(acc.accountid);
                 setIsOpen(false);
               }}
-              className="w-full flex items-center justify-between p-3 rounded-[10px] transition-all duration-200 cursor-pointer outline-none text-left hover:bg-white/5"
+              className="w-full flex items-center justify-between p-3 rounded-[10px] transition-all duration-200 cursor-pointer outline-none text-left hover:bg-text/5"
               style={{
                 background: isSelected ? 'color-mix(in srgb, var(--brand) 8%, transparent)' : 'transparent',
               }}
@@ -146,7 +146,7 @@ export function Mt5AccountSelector({ accounts: rawAccounts = [], selectedId, onS
               
               <div
                 className="w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all duration-200"
-                style={{ borderColor: isSelected ? 'var(--brand)' : 'rgba(194,198,214,0.2)' }}
+                style={{ borderColor: isSelected ? 'var(--brand)' : 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}
               >
                 {isSelected && <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--brand)' }} />}
               </div>

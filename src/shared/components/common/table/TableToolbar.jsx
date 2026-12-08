@@ -23,7 +23,7 @@ export function TableToolbar({
   filters,
 }) {
   return (
-    <div className="px-5 py-3.5 border-b border-border/12 flex items-center justify-between gap-3 bg-surface-elevated flex-wrap">
+    <div className="px-4 sm:px-5 py-3.5 border-b border-border/12 flex items-center justify-between gap-3 bg-surface-elevated flex-wrap">
       {/* Title & Count */}
       <div className="flex items-center gap-2.5">
         <div
@@ -50,17 +50,17 @@ export function TableToolbar({
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3.5 flex-wrap">
+      <div className="flex w-full items-center gap-2.5 sm:w-auto sm:gap-3.5 flex-wrap">
         {/* Search */}
         {onSearchChange && (
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted/40 pointer-events-none" />
             <input
               type="text"
               value={search || ''}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="h-7 pl-7 pr-3 w-40 rounded-[7px] border border-border/20 bg-bg text-[11px] text-text placeholder:text-text-muted/35 outline-none focus:border-brand/40 focus:w-48 transition-all"
+              className="h-9 sm:h-7 pl-7 pr-3 w-full sm:w-40 rounded-[7px] border border-border/20 bg-bg text-[11px] text-text placeholder:text-text-muted/35 outline-none focus:border-brand/40 sm:focus:w-48 transition-all"
             />
           </div>
         )}

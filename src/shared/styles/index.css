@@ -824,3 +824,24 @@
 }
 
 
+
+/* Installed app (PWA): feels native, no zoom. Set by initStandaloneMode(). */
+html.pwa-standalone {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+@media (pointer: coarse) {
+  /* iOS zooms into any focused field below 16px */
+  html.pwa-standalone input,
+  html.pwa-standalone select,
+  html.pwa-standalone textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Light themes: faint helper text (text-text-muted/20…/60) is too pale on white. Keep it readable (AA).
+   Elements with their own hover colour are left alone. */
+html:not(.dark) [class*="text-text-muted/"]:not([class*="hover:"]):not([class*="placeholder:"]) {
+  color: color-mix(in srgb, var(--text-muted) 88%, transparent);
+}

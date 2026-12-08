@@ -113,7 +113,7 @@ export function KycUploadPage() {
         <span className="text-[10px] font-black uppercase tracking-[0.13em] text-positive mb-2">
           Done!
         </span>
-        <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] text-text mt-1 mb-3">
+        <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] text-text mt-1 mb-3">
           Sent successfully
         </h1>
         <p className="text-[13px] text-text-muted leading-relaxed max-w-sm mb-8">

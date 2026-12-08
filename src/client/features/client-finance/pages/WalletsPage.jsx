@@ -171,7 +171,7 @@ function HeroCard({ data }) {
           <div className="flex items-center gap-3">
             <div 
               className="w-8 h-8 rounded-[6px] flex items-center justify-center shrink-0 text-text-muted"
-              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}
+              style={{ background: 'color-mix(in srgb, var(--text) 4%, transparent)', border: '1px solid var(--border)' }}
             >
               <ArrowDownLeft size={13} />
             </div>
@@ -188,7 +188,7 @@ function HeroCard({ data }) {
           <div className="flex items-center gap-3">
             <div 
               className="w-8 h-8 rounded-[6px] flex items-center justify-center shrink-0 text-text-muted"
-              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}
+              style={{ background: 'color-mix(in srgb, var(--text) 4%, transparent)', border: '1px solid var(--border)' }}
             >
               <Lock size={13} />
             </div>
@@ -371,7 +371,7 @@ function ActivitySection({ txs, onViewAll }) {
 
   return (
     <section>
-      <div className="flex items-center justify-between gap-4 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
           Recent Activity
         </p>
@@ -593,7 +593,7 @@ export function WalletsPage() {
           <p className="text-section-eyebrow" style={{ marginBottom: 4 }}>
             Financials
           </p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
             My Wallet
           </h1>
         </div>

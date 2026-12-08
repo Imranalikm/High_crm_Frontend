@@ -119,7 +119,7 @@ export function CommandPalette({ isOpen, onClose }) {
                     key={item.id}
                     onMouseEnter={() => setSelectedIndex(index)}
                     onClick={() => handleSelect(item)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-[10px] transition-all duration-200 text-left outline-none ${isSelected ? 'bg-primary/10 border-primary/20 cursor-pointer' : 'hover:bg-white/5 border-transparent'}`}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-[10px] transition-all duration-200 text-left outline-none ${isSelected ? 'bg-primary/10 border-primary/20 cursor-pointer' : 'hover:bg-text/5 border-transparent'}`}
                     style={{ border: '1px solid', borderColor: isSelected ? 'var(--primary-color, rgba(var(--primary-rgb), 0.2))' : 'transparent' }}
                   >
                     <div className={`p-1.5 rounded-[8px] ${isSelected ? 'bg-primary/20 text-primary' : 'bg-bg text-text-muted'}`}>

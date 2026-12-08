@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { usePwa } from '../pwa/usePwa';
 
 /* eslint-disable no-undef */
 const CURRENT = typeof __APP_BUILD_ID__ !== 'undefined' ? __APP_BUILD_ID__ : null;
@@ -11,7 +12,9 @@ const POLL_MS = 3 * 60 * 1000;
  * Does nothing in `vite dev` (there is no version.json there).
  */
 export function useAppUpdate() {
-  const [updateReady, setUpdateReady] = useState(false);
+  const [buildChanged, setUpdateReady] = useState(false);
+  const { needRefresh } = usePwa();
+  const updateReady = buildChanged || needRefresh;
 
   const check = useCallback(async () => {
     if (!CURRENT) return;

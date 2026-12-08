@@ -1,13 +1,29 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { setTheme, setColorTheme } from '@/app/store/slices/themeSlice';
 import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { ClientSidebar } from './ClientSidebar';
 import { ClientTopbar } from './ClientTopbar';
 import { useAdminUi } from '@/app/providers/AdminUiProvider';
 import { UniversalDrawerContainer } from '@/shared/components/overlays';
 import { ClientBottomNav } from './ClientBottomNav';
+import { InstallPrompt } from '@/shared/features/pwa/InstallPrompt';
+import { OfflineBar } from '@/shared/features/pwa/OfflineBar';
 import { UpdateBanner } from '@/shared/features/app-update/UpdateBanner';
 
+// Bump the suffix to roll a new default out to everyone once.
+const DEFAULT_THEME_FLAG = 'client-default-theme-v1';
+
 export function ClientLayout() {
+  const dispatch = useDispatch();
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(DEFAULT_THEME_FLAG)) return;
+      dispatch(setTheme('light'));
+      dispatch(setColorTheme('indigo'));
+      localStorage.setItem(DEFAULT_THEME_FLAG, '1');
+    } catch { /* storage unavailable: the path-based default still applies */ }
+  }, [dispatch]);
   const { collapsed, isMobile, setCollapsed, theme, toggleTheme } = useAdminUi();
 
   return (
@@ -30,6 +46,7 @@ export function ClientLayout() {
           transition: 'padding-left 0.4s cubic-bezier(0.16,1,0.3,1)',
         }}
       >
+        <OfflineBar />
         <ClientTopbar
           theme={theme}
           toggleTheme={toggleTheme}
@@ -43,6 +60,7 @@ export function ClientLayout() {
       </div>
       <UniversalDrawerContainer />
       {isMobile && <ClientBottomNav />}
+      <InstallPrompt />
       <UpdateBanner />
     </div>
   );

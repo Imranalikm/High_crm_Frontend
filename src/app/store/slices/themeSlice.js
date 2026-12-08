@@ -1,18 +1,22 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+// The client portal defaults to the light Indigo theme; the admin portal keeps dark Obsidian.
+const isClientPath = () => typeof window !== 'undefined' && window.location.pathname.startsWith('/client');
+
 const getInitialTheme = () => {
+  const fallback = isClientPath() ? 'light' : 'dark';
   try {
-    return localStorage.getItem('app-theme') || 'dark';
+    return localStorage.getItem('app-theme') || fallback;
   } catch {
-    return 'dark';
+    return fallback;
   }
 };
 
 const getInitialColorTheme = () => {
   try {
-    return localStorage.getItem('app-color-theme') || 'obsidian';
+    return localStorage.getItem('app-color-theme') || (isClientPath() ? 'indigo' : 'obsidian');
   } catch {
-    return 'obsidian';
+    return isClientPath() ? 'indigo' : 'obsidian';
   }
 };
 

@@ -31,6 +31,7 @@ export function TicketTable({ tickets = [], onSelect, loading = false, paginatio
     },
     {
       key: 'subject',
+      mobile: 'full',
       label: 'Subject',
       render: (val, row) => (
         <div className="max-w-[280px]">
@@ -55,6 +56,7 @@ export function TicketTable({ tickets = [], onSelect, loading = false, paginatio
     },
     {
       key: 'status',
+      mobile: 'highlight',
       label: 'Status',
       render: (val) => <TicketStatusBadge status={val} />,
       width: '110px',
@@ -97,6 +99,7 @@ export function TicketTable({ tickets = [], onSelect, loading = false, paginatio
     <MainTable
       columns={columns}
       data={tickets}
+      mobileCards
       onRowClick={onSelect}
       emptyTitle="No tickets found matching filters."
       pagination={pagination}

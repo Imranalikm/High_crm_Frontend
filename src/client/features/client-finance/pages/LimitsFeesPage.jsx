@@ -35,7 +35,7 @@ export function LimitsFeesPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-section-eyebrow">Financials</p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
             Limits &amp; Fees
           </h1>
           <p className="text-[13.5px] mt-0.5 text-text-muted">

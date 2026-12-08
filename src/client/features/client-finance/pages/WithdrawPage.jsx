@@ -223,7 +223,7 @@ function BankAccountSelector({ bankAccounts, selectedId, onSelect }) {
                 )}
               </p>
               {subtitle && (
-                <p className="text-[11px] font-mono mt-0.5" style={{ color: 'rgba(194,198,214,0.45)' }}>
+                <p className="text-[11px] font-mono mt-0.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
                   {subtitle}
                 </p>
               )}
@@ -231,7 +231,7 @@ function BankAccountSelector({ bankAccounts, selectedId, onSelect }) {
 
             <div
               className="w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all duration-200"
-              style={{ borderColor: isSelected ? 'var(--brand)' : 'rgba(194,198,214,0.2)' }}
+              style={{ borderColor: isSelected ? 'var(--brand)' : 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}
             >
               {isSelected && <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--brand)' }} />}
             </div>
@@ -315,10 +315,10 @@ export function WithdrawPage() {
   return (
     <div className="animate-fade-up max-w-[1100px] mx-auto w-full">
       {/* ── Page Header ── */}
-      <div className="flex items-center justify-between mb-5 border-b border-border/10 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-border/10 pb-3.5">
         <div>
           <p className="text-section-eyebrow">Financials</p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
             Withdraw Funds
           </h1>
         </div>

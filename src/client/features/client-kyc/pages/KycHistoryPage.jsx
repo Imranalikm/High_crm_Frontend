@@ -41,7 +41,7 @@ export function KycHistoryPage() {
           <div className="h-8 w-56 bg-muted-surface rounded-[9px]" />
           <div className="h-4 w-80 bg-muted-surface rounded" />
         </div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-24 bg-surface-elevated rounded-[12px]" />
           ))}

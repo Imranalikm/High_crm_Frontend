@@ -346,7 +346,7 @@ export function ClientTransactionsPage() {
           </span>
           <button
             onClick={() => copyToClipboard(val, 'Transaction ID')}
-            className="text-text-muted/30 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-white/5 transition-colors"
+            className="text-text-muted/30 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-text/5 transition-colors"
             title="Copy ID"
           >
             <Copy size={11} />
@@ -365,6 +365,7 @@ export function ClientTransactionsPage() {
     },
     {
       key: 'amount',
+      mobile: 'highlight',
       label: 'Amount',
       render: (val, row) => {
         if (row?.isOp) {
@@ -420,7 +421,7 @@ export function ClientTransactionsPage() {
           {val && (
             <button
               onClick={() => copyToClipboard(val, 'Reference ID')}
-              className="text-text-muted/20 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-white/5 transition-colors"
+              className="text-text-muted/20 hover:text-brand cursor-pointer p-0.5 rounded hover:bg-text/5 transition-colors"
               title="Copy Reference"
             >
               <Copy size={11} />
@@ -516,7 +517,7 @@ export function ClientTransactionsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <p className="text-section-eyebrow mb-1">Financials</p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">Transaction History</h1>
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">Transaction History</h1>
         </div>
         <button
           onClick={handleExportCSV}
@@ -682,6 +683,7 @@ export function ClientTransactionsPage() {
           <MainTable
             columns={columns}
             data={pagedTransactions}
+            mobileCards
             onRowClick={(row) => drawerState.open(row)}
             emptyTitle="No transactions found matching filters."
             pagination={paginationState}
@@ -748,7 +750,7 @@ export function ClientTransactionsPage() {
 
       {/* Global Toast Alert */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed bottom-24 left-4 right-4 z-[200] flex justify-center md:bottom-4 md:left-auto md:right-4 animate-in fade-in duration-200">
           <Toast msg={toast} />
         </div>
       )}

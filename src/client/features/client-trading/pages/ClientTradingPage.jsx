@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { formatLeverage } from '@/shared/utils/formatLeverage';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity, BarChart3, Clock3, Download, History, LayoutGrid, ListOrdered, RefreshCw, TrendingDown, TrendingUp, Wallet,
@@ -168,7 +169,7 @@ function AccountsTab({ accounts, loading, error }) {
                       {demo ? 'DEMO' : 'LIVE'}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11.5px] text-text-muted">{a.groupName || '—'}{a.leverage ? ` · 1:${a.leverage}` : ''}</p>
+                  <p className="mt-0.5 truncate text-[11.5px] text-text-muted">{a.groupName || '—'}{a.leverage ? ` · ${formatLeverage(a.leverage)}` : ''}</p>
                 </div>
                 <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
                   <span className={`h-1.5 w-1.5 rounded-full ${a.isLive ? 'bg-positive animate-pulse' : 'bg-text-muted/40'}`} />

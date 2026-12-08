@@ -288,10 +288,10 @@ export function DepositPage() {
   return (
     <div className="animate-fade-up max-w-[900px] mx-auto w-full">
       {/* ── Page Header ── */}
-      <div className="flex items-center justify-between mb-5 border-b border-border/10 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-border/10 pb-3.5">
         <div>
           <p className="text-section-eyebrow">Financials</p>
-          <h1 className="font-heading font-semibold text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
+          <h1 className="font-heading font-semibold text-[22px] sm:text-[26px] tracking-[-0.03em] leading-tight text-text mt-0.5">
             Deposit Funds
           </h1>
         </div>

@@ -7,16 +7,20 @@ import {
   Sun,
   User,
   LogOut,
+  Download,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
 import { useAuth } from '@/shared/features/auth/AuthContext';
 import { NotificationsMenu } from './NotificationsMenu';
+import { usePwa } from '@/shared/features/pwa/usePwa';
+import { promptInstall, showInstallPrompt } from '@/shared/features/pwa/pwa';
 
 export function ClientTopbar({ collapsed, setCollapsed, theme, toggleTheme }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { canInstall, iosHint, installed } = usePwa();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const profileRef = useClickOutside(() => setIsProfileOpen(false));
 
@@ -35,8 +39,10 @@ export function ClientTopbar({ collapsed, setCollapsed, theme, toggleTheme }) {
 
   return (
     <header
-      className="sticky top-0 z-40 h-14 flex items-center px-4 gap-3 transition-all duration-300"
+      className="sticky top-0 z-40 flex items-center px-4 gap-3 transition-all duration-300"
       style={{
+        height: 'calc(3.5rem + env(safe-area-inset-top))',
+        paddingTop: 'env(safe-area-inset-top)',
         backgroundColor: 'var(--surface-2)',
         borderBottom:    '1px solid var(--border)',
       }}
@@ -185,6 +191,15 @@ export function ClientTopbar({ collapsed, setCollapsed, theme, toggleTheme }) {
                   <User size={13} strokeWidth={1.8} className="shrink-0 group-hover/item:scale-110 transition-transform" />
                   <span className="text-[12.5px] font-medium tracking-[-0.01em] text-text-muted/85 group-hover/item:text-text transition-colors">My Profile</span>
                 </button>
+                {!installed && (canInstall || iosHint) && (
+                  <button
+                    onClick={() => { setIsProfileOpen(false); if (canInstall) promptInstall(); else showInstallPrompt(); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[7px] text-text-muted/55 hover:bg-text/[0.04] hover:text-text/80 transition-all duration-150 text-left group/item outline-none cursor-pointer"
+                  >
+                    <Download size={13} strokeWidth={1.8} className="shrink-0 group-hover/item:scale-110 transition-transform" />
+                    <span className="text-[12.5px] font-medium tracking-[-0.01em] text-text-muted/85 group-hover/item:text-text transition-colors">Install app</span>
+                  </button>
+                )}
               </div>
 
               <div className="mx-2 bg-border/40" style={{ height: '1px' }} />

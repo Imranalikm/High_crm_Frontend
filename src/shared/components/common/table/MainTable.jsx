@@ -18,6 +18,7 @@ function alignmentClass(align) {
  * - rowKey: string (default 'id')
  * - emptyTitle: string
  * - rowClassName: string or function(row, index) -> string
+ * - mobileCards: render stacked cards below the md breakpoint. Per-column `mobile`: 'highlight' (shown top-right), 'full' (full-width line), 'hide'.
  * - pagination: { page, totalPages, pageSize, onPageChange, onPageSizeChange } (optional)
  */
 export function MainTable({
@@ -28,6 +29,7 @@ export function MainTable({
   emptyTitle = 'No records found',
   rowClassName,
   pagination,
+  mobileCards = false,
 }) {
   if (!data.length) {
     return (
@@ -37,9 +39,43 @@ export function MainTable({
     );
   }
 
+  const visible = columns.filter((c) => c.mobile !== 'hide' && (c.label || c.mobile));
+  const [head, ...others] = visible;
+  const highlight = visible.find((c) => c.mobile === 'highlight');
+  const body = others.filter((c) => c !== highlight);
+  const cell = (c, row, idx) => (c.render ? c.render(row[c.key], row, idx) : row[c.key]);
+
   return (
     <>
-      <div className="overflow-x-auto custom-scrollbar">
+      {mobileCards && head && (
+        <div className="divide-y divide-border/10 md:hidden">
+          {data.map((row, idx) => {
+            const rKey = row[rowKey] ?? row._id ?? row.id ?? idx;
+            return (
+              <div
+                key={rKey}
+                onClick={() => onRowClick && onRowClick(row)}
+                className={`px-4 py-3.5 ${onRowClick ? 'cursor-pointer active:bg-text/[0.04]' : ''}`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">{cell(head, row, idx)}</div>
+                  {highlight && <div className="shrink-0 text-right">{cell(highlight, row, idx)}</div>}
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5">
+                  {body.map((c) => (
+                    <div key={c.key} className={`min-w-0 ${c.mobile === 'full' ? 'col-span-2' : ''}`}>
+                      {c.mobile !== 'full' && <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-text-muted/60">{c.label}</p>}
+                      <div className="mt-0.5 text-[12.5px]">{cell(c, row, idx)}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`overflow-x-auto custom-scrollbar ${mobileCards ? 'hidden md:block' : ''}`}>
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted/40 border-b border-border/10 bg-bg/20">

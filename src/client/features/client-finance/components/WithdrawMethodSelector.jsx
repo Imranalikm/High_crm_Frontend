@@ -57,9 +57,9 @@ export function WithdrawMethodSelector({ value, onChange }) {
 
             <div className="flex-1 min-w-0">
               <p className="text-[13.5px] font-semibold" style={{ color: 'var(--text)' }}>{m.label}</p>
-              <p className="text-[11.5px] mt-0.5" style={{ color: 'rgba(194,198,214,0.5)' }}>{m.sub}</p>
+              <p className="text-[11.5px] mt-0.5" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>{m.sub}</p>
               <div className="flex items-center gap-3 mt-2">
-                <span className="flex items-center gap-1 text-[10.5px]" style={{ color: 'rgba(194,198,214,0.45)' }}>
+                <span className="flex items-center gap-1 text-[10.5px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
                   <ProcIcon size={10} strokeWidth={2.2} />
                   {m.processingLabel}
                 </span>
@@ -68,7 +68,7 @@ export function WithdrawMethodSelector({ value, onChange }) {
 
             <div
               className="w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all duration-200"
-              style={{ borderColor: isSelected ? cssColor : 'rgba(194,198,214,0.2)' }}
+              style={{ borderColor: isSelected ? cssColor : 'color-mix(in srgb, var(--text-muted) 72%, transparent)' }}
             >
               {isSelected && <div className="w-2.5 h-2.5 rounded-full" style={{ background: cssColor }} />}
             </div>

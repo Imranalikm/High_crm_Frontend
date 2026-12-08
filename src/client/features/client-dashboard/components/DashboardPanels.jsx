@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatLeverage } from '@/shared/utils/formatLeverage';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Clock3, ShieldAlert, Star } from 'lucide-react';
 import { money } from '@/client/features/client-account/useLoad';
@@ -97,7 +98,7 @@ export function AccountsPanel({ accounts, primaryLogin, onSelect, saving }) {
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-[12.5px] font-semibold">#{a.login} <span className="font-sans text-[10.5px] font-medium text-text-muted">{a.accountType === 'DEMO' ? 'Demo' : 'Live'}</span></p>
-                  <p className="truncate text-[11px] text-text-muted">{a.groupName || 'Standard'}{a.leverage ? ` · 1:${a.leverage}` : ''}</p>
+                  <p className="truncate text-[11px] text-text-muted">{a.groupName || 'Standard'}{a.leverage ? ` · ${formatLeverage(a.leverage)}` : ''}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-[12.5px] font-semibold">{money(a.equity)}</p>

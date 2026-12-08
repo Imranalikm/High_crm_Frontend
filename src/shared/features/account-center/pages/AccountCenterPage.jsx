@@ -95,7 +95,7 @@ export function AccountCenterPage() {
     <div className="space-y-5 md:space-y-6">
       {/* Page Header Banner */}
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+        <p className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
           Personal Account Center
         </p>
         <h1 className="font-heading font-black text-[21px] md:text-[23px] tracking-[-0.04em] text-text mt-1">

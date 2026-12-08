@@ -11,7 +11,7 @@ export function TicketFilters({
   return (
     <div className="p-4 flex flex-wrap gap-3 items-center border-b border-border/20">
       {/* Search */}
-      <div className="relative flex-1 min-w-[200px] max-w-[280px]">
+      <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px] sm:max-w-[280px]">
         <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
         <input
           value={search}
@@ -22,12 +22,12 @@ export function TicketFilters({
       </div>
 
       {/* Status chips */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {STATUS_FILTERS.map((f) => (
           <button
             key={f}
             onClick={() => onStatus(f)}
-            className={`h-8 px-3 rounded-[7px] border text-[11px] font-bold transition-all ${
+            className={`h-9 sm:h-8 shrink-0 px-3.5 sm:px-3 rounded-[8px] sm:rounded-[7px] border text-[11.5px] sm:text-[11px] font-bold transition-all ${
               statusFilter === f
                 ? 'bg-brand/10 border-brand/30 text-brand'
                 : 'bg-surface border-border/30 text-text-muted hover:text-text hover:border-border/50'
@@ -39,11 +39,11 @@ export function TicketFilters({
       </div>
 
       {/* Category select */}
-      <div className="relative">
+      <div className="relative min-w-0 flex-1 sm:flex-none">
         <select
           value={categoryFilter}
           onChange={(e) => onCategory(e.target.value)}
-          className="h-9 pl-3 pr-8 bg-surface border border-border/35 rounded-[9px] text-[12px] text-text outline-none focus:border-brand/40 appearance-none cursor-pointer transition-colors"
+          className="h-10 sm:h-9 w-full sm:w-auto pl-3 pr-8 bg-surface border border-border/35 rounded-[9px] text-[12px] text-text outline-none focus:border-brand/40 appearance-none cursor-pointer transition-colors"
         >
           {CATEGORY_FILTERS.map((c) => (
             <option key={c} value={c}>{c === 'ALL' ? 'All Categories' : c}</option>
@@ -53,11 +53,11 @@ export function TicketFilters({
       </div>
 
       {/* Priority select */}
-      <div className="relative">
+      <div className="relative min-w-0 flex-1 sm:flex-none">
         <select
           value={priorityFilter}
           onChange={(e) => onPriority(e.target.value)}
-          className="h-9 pl-3 pr-8 bg-surface border border-border/35 rounded-[9px] text-[12px] text-text outline-none focus:border-brand/40 appearance-none cursor-pointer transition-colors"
+          className="h-10 sm:h-9 w-full sm:w-auto pl-3 pr-8 bg-surface border border-border/35 rounded-[9px] text-[12px] text-text outline-none focus:border-brand/40 appearance-none cursor-pointer transition-colors"
         >
           {PRIORITY_FILTERS.map((p) => (
             <option key={p} value={p}>{p === 'ALL' ? 'All Priorities' : p.charAt(0) + p.slice(1).toLowerCase()}</option>
