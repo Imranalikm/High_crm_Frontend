@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams, useLocation, NavLink } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { PageShell } from '@/components/layout/PageShell';
 
@@ -92,19 +92,45 @@ export function AccountCenterPage() {
 
   // Content render wrapped in Portal-specific shell
   const content = (
-    <div className="space-y-6">
+    <div className="space-y-5 md:space-y-6">
       {/* Page Header Banner */}
       <div>
         <p className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
           Personal Account Center
         </p>
-        <h1 className="font-heading font-black text-[23px] tracking-[-0.04em] text-text mt-1">
+        <h1 className="font-heading font-black text-[21px] md:text-[23px] tracking-[-0.04em] text-text mt-1">
           My Account
         </h1>
-        <p className="text-[13.5px] text-text-muted/50 mt-1.5">
-          Manage your credentials, active sessions, preferences, and programmatic API access.
+        <p className="text-[12.5px] md:text-[13.5px] text-text-muted/60 mt-1.5">
+          {isAdminPortal
+            ? 'Manage your credentials, active sessions, preferences, and programmatic API access.'
+            : 'Your profile, preferences, password and account activity.'}
         </p>
       </div>
+
+      {/* Client portal: section tabs (the sidebar menu is not available on phones) */}
+      {!isAdminPortal && (
+        <nav
+          aria-label="Account sections"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {tabItems.map(({ id, label, icon: TabIcon }) => {
+            const active = id === activeTabId;
+            return (
+              <NavLink
+                key={id}
+                to={`/client/account/${id}`}
+                replace
+                aria-current={active ? 'page' : undefined}
+                className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[12.5px] font-semibold transition-colors ${active ? 'border-brand bg-brand text-text-on-accent' : 'border-border/40 bg-surface-elevated text-text-muted'}`}
+              >
+                <TabIcon size={14} />
+                {label}
+              </NavLink>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Active Section Viewport */}
       <div className="w-full min-w-0">

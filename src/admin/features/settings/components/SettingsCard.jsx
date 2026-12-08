@@ -35,7 +35,7 @@ export function SettingsCard({
     >
       {(title || desc) && (
         <div
-          className={`px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10
+          className={`px-4 sm:px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10
             ${children ? 'border-b border-border/15' : ''}`}
         >
           <div className="flex items-start gap-3.5">
@@ -67,7 +67,7 @@ export function SettingsCard({
           )}
         </div>
       )}
-      {children && <div className="p-5 relative z-10">{children}</div>}
+      {children && <div className="p-4 sm:p-5 relative z-10">{children}</div>}
     </div>
   );
 }

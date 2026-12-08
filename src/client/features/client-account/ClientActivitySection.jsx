@@ -33,7 +33,7 @@ export function ClientActivitySection() {
         ) : (
           <div className="divide-y divide-border/15">
             {rows.map((e) => (
-              <div key={e.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+              <div key={e.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: STATUS_COLOR[e.status] || 'var(--text-muted)' }} />
@@ -42,7 +42,7 @@ export function ClientActivitySection() {
                   </div>
                   {e.detail && <p className="mt-0.5 pl-4 text-[12px] text-text-muted">{e.detail}</p>}
                 </div>
-                <span className="shrink-0 font-mono text-[11px] text-text-muted/70">{new Date(e.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                <span className="shrink-0 pl-4 font-mono text-[11px] text-text-muted/70 sm:pl-0">{new Date(e.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
               </div>
             ))}
           </div>

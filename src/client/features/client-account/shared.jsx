@@ -30,7 +30,7 @@ export function SaveBar({ saving, saved, error, dirty = true, label = 'Save chan
       <button
         type="submit"
         disabled={saving || !dirty}
-        className="h-9 cursor-pointer rounded-[8px] bg-brand px-5 text-[12.5px] font-bold text-text-on-accent transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        className="h-10 w-full cursor-pointer rounded-[8px] bg-brand px-5 sm:h-9 sm:w-auto text-[12.5px] font-bold text-text-on-accent transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {saving ? 'Saving…' : label}
       </button>

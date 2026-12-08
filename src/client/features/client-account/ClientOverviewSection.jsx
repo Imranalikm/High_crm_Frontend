@@ -17,7 +17,7 @@ function Kpi({ label, value, sub, color }) {
   return (
     <div className="rounded-[10px] border border-border/40 bg-surface-elevated p-4">
       <span className="text-[10.5px] font-black uppercase tracking-[0.12em] text-text-muted">{label}</span>
-      <div className="mt-2 font-mono text-[22px] font-black leading-none tracking-[-0.03em]" style={{ color: color || 'var(--text)' }}>{value}</div>
+      <div className="mt-2 truncate font-mono text-[18px] sm:text-[22px] font-black leading-none tracking-[-0.03em]" style={{ color: color || 'var(--text)' }}>{value}</div>
       {sub && <div className="mt-1.5 text-[11px] text-text-muted">{sub}</div>}
     </div>
   );
@@ -59,7 +59,7 @@ export function ClientOverviewSection() {
         const f = data.finance;
         return (
           <div className="flex flex-col gap-5 animate-fade-in">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-border/40 bg-surface-elevated p-5">
+            <div className="flex flex-col gap-4 rounded-[10px] border border-border/40 bg-surface-elevated p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5">
               <div className="min-w-0">
                 <h2 className="truncate font-heading text-[20px] font-semibold tracking-[-0.02em] text-text">{data.user.name}</h2>
                 <p className="mt-0.5 text-[12.5px] text-text-muted">{data.user.email}{data.user.country ? ` · ${data.user.country}` : ''}</p>
@@ -68,7 +68,7 @@ export function ClientOverviewSection() {
               <button
                 type="button"
                 onClick={() => navigate('/client/kyc')}
-                className="flex max-w-[340px] cursor-pointer items-start gap-3 rounded-[10px] border px-4 py-3 text-left"
+                className="flex w-full cursor-pointer items-start gap-3 rounded-[10px] border px-4 py-3 text-left sm:w-auto sm:max-w-[340px]"
                 style={{ borderColor: `color-mix(in srgb, ${kyc.color} 25%, transparent)`, background: `color-mix(in srgb, ${kyc.color} 6%, transparent)` }}
               >
                 <KycIcon size={18} style={{ color: kyc.color }} className="mt-0.5 shrink-0" />
@@ -91,29 +91,36 @@ export function ClientOverviewSection() {
               />
             </div>
 
-            <SettingsCard
-              title="My MT5 accounts"
-              desc="Live balances from your trading accounts."
-              Icon={Monitor}
-              action={<button type="button" onClick={() => navigate('/client/trading')} className="cursor-pointer text-[12px] font-semibold text-brand hover:underline">Open trading</button>}
-            >
+            <SettingsCard title="My MT5 accounts" desc="Live balances from your trading accounts." Icon={Monitor}>
               {data.accounts.length === 0 ? (
                 <p className="text-[12.5px] text-text-muted">You don't have an MT5 account yet.</p>
               ) : (
-                <div className="divide-y divide-border/15">
-                  {data.accounts.map((a) => (
-                    <div key={a.login} className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                      <div>
-                        <span className="font-mono text-[13px] font-bold text-text">#{a.login}</span>
-                        <span className="ml-2 text-[11.5px] text-text-muted">{a.groupName}{a.accountType === 'DEMO' ? ' · Demo' : ''}</span>
-                      </div>
-                      <div className="flex gap-6 font-mono text-[12.5px]">
-                        <span><span className="text-text-muted">Bal </span>{money(a.balance)}</span>
-                        <span><span className="text-text-muted">Eq </span>{money(a.equity)}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <ul className="divide-y divide-border/15">
+                    {data.accounts.slice(0, 5).map((a) => (
+                      <li key={a.login} className="flex items-center justify-between gap-3 py-3 first:pt-0">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[13.5px] font-bold text-text">#{a.login}</p>
+                          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-text-muted">
+                            <span className="truncate">{a.groupName || 'Standard'}</span>
+                            <span className="shrink-0 rounded px-1.5 py-px text-[9px] font-black tracking-wider" style={{ color: a.accountType === 'DEMO' ? 'var(--warning)' : 'var(--positive)', background: `color-mix(in srgb, ${a.accountType === 'DEMO' ? 'var(--warning)' : 'var(--positive)'} 12%, transparent)` }}>{a.accountType === 'DEMO' ? 'DEMO' : 'LIVE'}</span>
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="font-mono text-[13.5px] font-semibold text-text">{money(a.equity)}</p>
+                          <p className="mt-0.5 font-mono text-[11px] text-text-muted">Bal {money(a.balance)}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/client/trading')}
+                    className="mt-3 flex h-10 w-full cursor-pointer items-center justify-center rounded-[10px] border border-border/40 text-[12.5px] font-semibold text-brand transition active:bg-text/10 md:hover:bg-text/[0.04]"
+                  >
+                    {data.accounts.length > 5 ? `View all ${data.accounts.length} accounts` : 'Open trading'}
+                  </button>
+                </>
               )}
             </SettingsCard>
 
