@@ -124,7 +124,7 @@ const SEC_ITEMS = [
   { text: 'Email confirmation sent' },
 ];
 
-function SummarySidebar({ method, amount, step }) {
+function SummarySidebar({ method, amount, step, currency, usdInrRate }) {
   const { clientSettings } = usePlatformSettings();
   const { gateways } = clientSettings;
 
@@ -143,9 +143,17 @@ function SummarySidebar({ method, amount, step }) {
   const fee = num * feeRate;
   const net = num - fee;
 
+  const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const isInr = currency === 'INR' && usdInrRate > 0;
   const rows = [
     { label: 'Method', value: m ? (METHOD_NAMES[m.id] || m.label) : '—' },
-    { label: 'Amount', value: num > 0 ? `$${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—', accent: true },
+    ...(isInr
+      ? [
+          { label: 'You pay', value: num > 0 ? `₹${fmt(num)}` : '—' },
+          { label: 'Rate', value: `₹${usdInrRate} / $1` },
+          { label: 'Credited (USD)', value: num > 0 ? `$${fmt(Math.round((num / usdInrRate) * 100) / 100)}` : '—', accent: true },
+        ]
+      : [{ label: 'Amount', value: num > 0 ? `$${fmt(num)}` : '—', accent: true }]),
     { label: 'Step', value: `${step} of ${STEPS.length}` },
   ];
 
@@ -183,12 +191,15 @@ export function DepositPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [method, setMethod] = useState('bank');
-  const [amount, setAmount] = useState('');
+  // The amount is remembered with the currency it was typed in; a different currency shows an empty box
+  const [amountEntry, setAmountEntry] = useState({ value: '', currency: 'USD' });
   const [accountId, setAccountId] = useState('');
   const [mt5Accounts, setMt5Accounts] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [transactionId, setTransactionId] = useState('');
   const [depositProof, setDepositProof] = useState(null);
+  const [currency, setCurrency] = useState('USD');
+  const [usdInrRate, setUsdInrRate] = useState(0);
 
   // Company accounts the client can pay into, grouped by type (bank filtered to their region server-side)
   const [paymentMethods, setPaymentMethods] = useState(null);
@@ -202,6 +213,7 @@ export function DepositPage() {
         if (!active) return;
         const methods = d?.methods || { bank: [], upi: [], usdt: [] };
         setPaymentMethods(methods);
+        setUsdInrRate(Number(d?.usdInrRate) || 0);
         // Default to the first method type that has accounts
         const first = Object.keys(METHOD_ACCOUNT_KEY).find((id) => (methods[METHOD_ACCOUNT_KEY[id]] || []).length > 0);
         if (first) setMethod(first);
@@ -215,6 +227,13 @@ export function DepositPage() {
     ? Object.keys(METHOD_ACCOUNT_KEY).filter((id) => accountsFor(id).length > 0)
     : [];
   const methodAccounts = accountsFor(method);
+
+  // INR is offered for UPI and Indian bank accounts, and only while the admin has set a rate
+  const inrAvailable = usdInrRate > 0 && (method === 'upi' || (method === 'bank' && methodAccounts.some((a) => a.region === 'IN')));
+  const activeCurrency = inrAvailable ? currency : 'USD';
+  const amount = amountEntry.currency === activeCurrency ? amountEntry.value : '';
+  const setAmount = (value) => setAmountEntry({ value, currency: activeCurrency });
+  const handleCurrencyChange = (c) => setCurrency(c);
 
   // Keep the chosen account valid for the current method
   React.useEffect(() => {
@@ -249,6 +268,7 @@ export function DepositPage() {
       formData.append('accountId', accountId);
       formData.append('amount', amount);
       formData.append('type', method);
+      formData.append('currency', activeCurrency);
       formData.append('note', `Deposit via ${method}`);
       if (selectedAccountId) formData.append('paymentMethodId', selectedAccountId);
       if (transactionId) formData.append('transactionId', transactionId);
@@ -333,6 +353,10 @@ export function DepositPage() {
                   onAccountChange={setAccountId}
                   mt5Accounts={mt5Accounts}
                   onContinue={handleStep2Next}
+                  currency={activeCurrency}
+                  onCurrencyChange={handleCurrencyChange}
+                  inrAvailable={inrAvailable}
+                  usdInrRate={usdInrRate}
                 />
                 <BackButton onClick={handleBack} />
               </div>
@@ -354,6 +378,8 @@ export function DepositPage() {
                     accountId={accountId}
                     onProofUpload={setDepositProof}
                     proofFile={depositProof}
+                    currency={activeCurrency}
+                    usdInrRate={usdInrRate}
                   />
                 </div>
 
@@ -394,7 +420,7 @@ export function DepositPage() {
 
         {/* Summary sidebar */}
         <div className="sm:col-span-1">
-          <SummarySidebar method={method} amount={amount} step={step} />
+          <SummarySidebar method={method} amount={amount} step={step} currency={activeCurrency} usdInrRate={usdInrRate} />
         </div>
       </div>
     </div>

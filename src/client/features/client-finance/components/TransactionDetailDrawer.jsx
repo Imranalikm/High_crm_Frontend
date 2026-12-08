@@ -13,6 +13,7 @@ const fmt = (n) =>
 /* ── Dropdown indicator mappings matching Finance Drawer ── */
 const STATUS_CLR = {
   COMPLETED: 'var(--positive)',
+  REVERSED: 'var(--warning)',
   PENDING: 'var(--warning)',
   FAILED: 'var(--negative)',
   CANCELED: 'var(--text-muted)'

@@ -35,6 +35,18 @@ export const adminFinanceApi = {
     return data;
   },
 
+  // Edit a deposit: amount/method/transaction ID while pending, notes at any status
+  async updateDeposit(id, payload) {
+    const data = await apiClient.put(`/deposits/${id}`, payload);
+    return data;
+  },
+
+  // Take back an approval: withdraws the credited amount from the MT5 account
+  async revertDeposit(id, reason) {
+    const data = await apiClient.put(`/deposits/${id}/revert`, { reason });
+    return data;
+  },
+
   async getWithdrawals(filters = {}) {
     const params = new URLSearchParams();
     if (filters.status && filters.status !== 'ALL') params.append('status', filters.status);

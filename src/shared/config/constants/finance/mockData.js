@@ -41,7 +41,7 @@ export const STATUS_CLR = {
   FROZEN: 'var(--negative)', REJECTED: 'var(--negative)', SETTLED: 'var(--positive)',
   REVERSED: 'var(--warning)', UNRESOLVED: 'var(--negative)', RESOLVED: 'var(--positive)',
   RETRY: 'var(--warning)', ESCALATED: 'var(--negative)', LOCKED: 'var(--negative)',
-  REVIEW: 'var(--warning)',
+  REVIEW: 'var(--warning)', REVERTED: 'var(--warning)',
 };
 export const RISK_CLR = { LOW: 'var(--positive)', MEDIUM: 'var(--warning)', HIGH: 'var(--negative)', CRITICAL: 'var(--negative)' };
 export const PRIORITY_CLR = { CRITICAL: 'var(--negative)', HIGH: '#f97316', MEDIUM: 'var(--warning)', LOW: 'var(--cyan)' };

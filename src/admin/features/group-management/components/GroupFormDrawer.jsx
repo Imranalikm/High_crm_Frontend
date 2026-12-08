@@ -91,10 +91,8 @@ function GroupFormContent({ mode, group, onSubmit, onClose }) {
         groupType: group.groupType || 'Live',
         currencyUnit: group.currencyUnit || 'Dollar',
         minFirstDeposit: group.minFirstDeposit ?? 0,
-        minDeposit: group.minDeposit ?? 0,
         minWithdrawal: group.minWithdrawal ?? 0,
         perProfileMaxAccount: group.perProfileMaxAccount ?? 5,
-        firstDeposit: group.firstDeposit ?? '',
         maxWithdrawalPerDay: group.maxWithdrawalPerDay ?? 5000,
         spreadStartFrom: group.spreadStartFrom ?? '1.0',
         accountOpenPolicy: group.accountOpenPolicy || 'Auto Approve',
@@ -111,10 +109,8 @@ function GroupFormContent({ mode, group, onSubmit, onClose }) {
       groupType: 'Live',
       currencyUnit: 'Dollar',
       minFirstDeposit: 0,
-      minDeposit: 0,
       minWithdrawal: 0,
       perProfileMaxAccount: 5,
-      firstDeposit: '',
       maxWithdrawalPerDay: 5000,
       spreadStartFrom: '1.0',
       accountOpenPolicy: 'Auto Approve',
@@ -161,9 +157,6 @@ function GroupFormContent({ mode, group, onSubmit, onClose }) {
   const validate = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'Group Name is required';
-    if (formData.minDeposit === '' || formData.minDeposit === null || formData.minDeposit === undefined) {
-      newErrors.minDeposit = 'Min Deposit is required';
-    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -173,7 +166,7 @@ function GroupFormContent({ mode, group, onSubmit, onClose }) {
     onSubmit(formData);
   };
 
-  const isValid = formData.name.trim() && formData.minDeposit !== '' && formData.minDeposit !== null && formData.minDeposit !== undefined;
+  const isValid = !!formData.name.trim();
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden animate-in fade-in duration-200">
@@ -272,36 +265,13 @@ function GroupFormContent({ mode, group, onSubmit, onClose }) {
               onChange={(val) => handleChange('currencyUnit', val)}
               options={CURRENCY_OPTIONS}
             />
-            <div>
-              <PField
-                label="First Deposit"
-                value={formData.firstDeposit}
-                onChange={(val) => handleChange('firstDeposit', val)}
-                placeholder="Enter First Deposit"
-              />
-            </div>
             <PField
-              label="Min First Deposit"
+              label="Min First Deposit (USD)"
               type="number"
               value={formData.minFirstDeposit}
               onChange={(val) => handleChange('minFirstDeposit', val)}
               placeholder="0"
             />
-            <div>
-              <PField
-                label="Min Deposit"
-                type="number"
-                value={formData.minDeposit}
-                onChange={(val) => handleChange('minDeposit', val)}
-                placeholder="0"
-                required
-              />
-              {errors.minDeposit && (
-                <p className="text-negative text-[11px] mt-1.5 font-medium leading-none font-heading">
-                  {errors.minDeposit}
-                </p>
-              )}
-            </div>
             <PField
               label="Min Withdrawal"
               type="number"

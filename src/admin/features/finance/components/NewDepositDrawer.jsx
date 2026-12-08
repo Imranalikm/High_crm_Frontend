@@ -18,12 +18,17 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
     comment: ''
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [usdInrRate, setUsdInrRate] = useState(0);
+  const [currency, setCurrency] = useState('USD');
 
   useEffect(() => {
     if (open) {
+      setError('');
       usersService.list().then(data => {
         setUsers(data || []);
       });
+      apiClient.get('/deposits/payment-details').then(res => setUsdInrRate(Number(res.data?.usdInrRate) || 0)).catch(() => setUsdInrRate(0));
       apiClient.get('/mt5-accounts').then(res => {
          setMt5Accounts(res.data || []);
       }).catch(err => console.error(err));
@@ -31,11 +36,16 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
   }, [open]);
 
   const handleSubmit = async () => {
-    if (!formData.userId || !formData.accountId || !formData.amount) {
-      alert('User, MT5 Account, and Amount are required.');
+    if (!formData.userId || !formData.accountId || !(Number(formData.amount) > 0)) {
+      setError('User, MT5 account and an amount greater than 0 are required.');
+      return;
+    }
+    if (selectedAccount?.isFirstDeposit && Number(selectedAccount.minFirstDeposit) > usdValue) {
+      setError(`The minimum first deposit for this account type is $${selectedAccount.minFirstDeposit}.`);
       return;
     }
 
+    setError('');
     setLoading(true);
     try {
       await adminFinanceApi.createDeposit({
@@ -43,6 +53,7 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
         accountId: formData.accountId,
         amount: formData.amount,
         type: formData.method,
+        currency: activeCurrency,
         note: formData.note,
         comment: formData.comment
       });
@@ -50,7 +61,7 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
       onClose();
     } catch (err) {
       console.error(err);
-      alert('Failed to create deposit: ' + (err.message || 'Unknown error'));
+      setError(err.message || 'Failed to create the deposit.');
     } finally {
       setLoading(false);
     }
@@ -62,13 +73,19 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
     !String(acc.accountid).startsWith('PENDING-')
   );
 
+  // INR is offered for UPI and bank while an admin-set rate exists; the server converts at that rate
+  const inrAvailable = usdInrRate > 0 && ['upi', 'bank'].includes(formData.method);
+  const activeCurrency = inrAvailable ? currency : 'USD';
+  const usdValue = activeCurrency === 'INR' ? Math.round((Number(formData.amount) / usdInrRate) * 100) / 100 : Number(formData.amount);
+  const selectedAccount = userAccounts.find(a => String(a.accountid) === String(formData.accountId));
+
   return (
     <FinanceDrawer
       open={open}
       onClose={onClose}
       eyebrow="Manual Transaction"
       title="Create New Deposit"
-      subtitle="Manually credit funds to a user's MT5 account"
+      subtitle="Credits the user's MT5 account right away (in USD; INR is converted)"
       footer={
         <div className="flex justify-end gap-2 w-full">
           <button
@@ -89,6 +106,11 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
       }
     >
       <div className="space-y-6">
+        {error && (
+          <div className="rounded-[8px] border border-negative/25 bg-negative/[0.06] px-3 py-2 text-[12.5px] font-medium text-negative">
+            {error}
+          </div>
+        )}
         <DrawerSection title="User & Account">
           <div className="grid grid-cols-1 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -118,6 +140,15 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
                   <option key={a.accountid} value={a.accountid}>{a.accountid} ({a.groupName})</option>
                 ))}
               </select>
+              {selectedAccount && (
+                <span className="text-[11px] text-text-muted/70 mt-1">
+                  {selectedAccount.isFirstDeposit
+                    ? (Number(selectedAccount.minFirstDeposit) > 0
+                        ? `First deposit on this account: minimum $${selectedAccount.minFirstDeposit}.`
+                        : 'First deposit on this account: no minimum set.')
+                    : 'This account already has an approved deposit, so there is no minimum.'}
+                </span>
+              )}
               {formData.userId && userAccounts.length === 0 && (
                 <span className="text-[10px] text-warning mt-1">This user has no live MT5 accounts.</span>
               )}
@@ -128,7 +159,19 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
         <DrawerSection title="Deposit Details">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted/70">Amount (USD)</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted/70">
+                Amount ({activeCurrency})
+                {inrAvailable && (
+                  <select
+                    value={currency}
+                    onChange={e => { setCurrency(e.target.value); setFormData({ ...formData, amount: '' }); }}
+                    className="ml-2 h-5 rounded border border-border/20 bg-bg text-[11px] text-text normal-case"
+                  >
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                  </select>
+                )}
+              </label>
               <div className="relative">
                 <Wallet size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted/50" />
                 <input
@@ -139,6 +182,11 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
                   className="w-full h-10 pl-9 pr-3 rounded-[8px] border border-border/20 bg-bg text-[14px] font-mono font-bold text-text outline-none focus:border-brand/40"
                 />
               </div>
+              {activeCurrency === 'INR' && (
+                <span className="text-[11px] text-text-muted/70">
+                  ₹{Number(formData.amount || 0).toLocaleString('en-IN')} at ₹{usdInrRate} per $1 credits ${(usdValue || 0).toFixed(2)} to MT5.
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -149,9 +197,9 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
                 className="h-10 px-3 rounded-[8px] border border-border/20 bg-bg text-[13px] text-text outline-none focus:border-brand/40"
               >
                 <option value="bank">Bank Wire</option>
-                <option value="cash">Cash</option>
-                <option value="card">Credit Card</option>
+                <option value="upi">UPI</option>
                 <option value="crypto">Crypto</option>
+                <option value="cash">Cash</option>
               </select>
             </div>
           </div>

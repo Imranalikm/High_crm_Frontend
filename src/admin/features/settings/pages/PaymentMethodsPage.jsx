@@ -80,6 +80,142 @@ function CoveragePanel({ settings, byType, onPick }) {
   );
 }
 
+/* ── INR → USD rate used when a client pays in INR ── */
+const ago = (iso) => {
+  if (!iso) return 'never';
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 2) return 'just now';
+  if (mins < 120) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  return hrs < 48 ? `${hrs} h ago` : `${Math.round(hrs / 24)} days ago`;
+};
+
+function InrRatePanel({ info, onSave, onRefresh }) {
+  const [margin, setMargin] = useState(String(info.marginPct ?? 0));
+  const [manual, setManual] = useState(info.mode === 'manual' && info.rate ? String(info.rate) : '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const run = async (fn) => {
+    setErr('');
+    setBusy(true);
+    try { await fn(); } catch (e) { setErr(e.message || 'Failed to save.'); } finally { setBusy(false); }
+  };
+
+  const auto = info.mode === 'auto';
+  const live = info.rate > 0 && !info.stale;
+  const tab = (value, label) => (
+    <button
+      type="button"
+      onClick={() => !busy && info.mode !== value && run(() => onSave({ usdInrMode: value }))}
+      className={`h-8 cursor-pointer rounded-[7px] px-3 text-[12px] font-semibold transition-colors ${info.mode === value ? 'bg-brand text-text-on-accent' : 'text-text-muted hover:text-text'}`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <section
+      aria-label="INR to USD rate"
+      className="rounded-[14px] border bg-surface-elevated px-5 py-4"
+      style={{ borderColor: 'color-mix(in srgb, var(--border) 60%, transparent)' }}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[14px] font-semibold text-text font-heading">INR to USD rate</h2>
+          <p className="mt-0.5 max-w-xl text-[12px] text-text-muted/60 font-heading">
+            When a client pays in INR (UPI or Indian bank), the amount is converted to USD at this rate. The rate is saved with each deposit.
+          </p>
+        </div>
+        <div className="flex gap-1 rounded-[9px] border border-border/25 bg-bg p-0.5">
+          {tab('auto', 'Live (API)')}
+          {tab('manual', 'Manual')}
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div>
+          <span className="block text-[10.5px] font-bold uppercase tracking-wider text-text-muted/60">Clients are converted at</span>
+          <span className={`font-mono text-[20px] font-semibold ${live ? 'text-text' : 'text-warning'}`}>
+            {info.rate > 0 ? `₹${info.rate}` : 'Off'}
+            <span className="ml-1 text-[12px] font-normal text-text-muted/70">per $1</span>
+          </span>
+        </div>
+        {auto && (
+          <div>
+            <span className="block text-[10.5px] font-bold uppercase tracking-wider text-text-muted/60">Market rate</span>
+            <span className="font-mono text-[14px] text-text">{info.marketRate > 0 ? `₹${info.marketRate}` : '—'}</span>
+            <span className="ml-2 text-[11.5px] text-text-muted/60">
+              {info.source ? `${info.source} · ` : ''}updated {ago(info.updatedAt)}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {auto && (info.stale || info.delayed) && (
+        <p className="mt-2 rounded-[8px] border border-warning/30 bg-warning/[0.07] px-3 py-2 text-[12px] text-warning">
+          {info.stale
+            ? 'The live rate could not be refreshed for over 48 hours, so INR deposits are switched off until it can. Use Refresh now or switch to Manual.'
+            : 'The live rate has not refreshed for a few hours. The last good rate is still being used.'}
+        </p>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {auto ? (
+          <>
+            <span className="text-[12.5px] font-medium text-text-muted">Margin</span>
+            <input
+              type="number" min="0" max="10" step="0.1"
+              value={margin}
+              onChange={(e) => setMargin(e.target.value)}
+              className="h-9 w-[90px] rounded-[8px] border border-border/25 bg-bg px-3 font-mono text-[13px] text-text outline-none focus:border-brand/40"
+            />
+            <span className="text-[12.5px] text-text-muted">%</span>
+            <button
+              type="button"
+              disabled={busy || Number(margin) === Number(info.marginPct)}
+              onClick={() => run(() => onSave({ usdInrMarginPct: Number(margin || 0) }))}
+              className="h-9 cursor-pointer rounded-[8px] bg-brand px-4 text-[12px] font-bold text-text-on-accent hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Save margin
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(onRefresh)}
+              className="h-9 cursor-pointer rounded-[8px] border border-border/30 px-4 text-[12px] font-semibold text-text hover:bg-muted-surface/50 disabled:opacity-40"
+            >
+              Refresh now
+            </button>
+            <span className="text-[11.5px] text-text-muted/60">The margin makes clients pay a little more INR per $1 than the market rate.</span>
+          </>
+        ) : (
+          <>
+            <span className="text-[12.5px] font-medium text-text-muted">1 USD = ₹</span>
+            <input
+              type="number" min="0" step="0.01"
+              value={manual}
+              onChange={(e) => setManual(e.target.value)}
+              placeholder="e.g. 83.50"
+              className="h-9 w-[140px] rounded-[8px] border border-border/25 bg-bg px-3 font-mono text-[13px] text-text outline-none focus:border-brand/40"
+            />
+            <button
+              type="button"
+              disabled={busy || Number(manual || 0) === Number(info.rate)}
+              onClick={() => run(() => onSave({ usdInrRate: Number(manual || 0) }))}
+              className="h-9 cursor-pointer rounded-[8px] bg-brand px-4 text-[12px] font-bold text-text-on-accent hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Save rate
+            </button>
+            <span className="text-[11.5px] text-text-muted/60">0 turns INR deposits off.</span>
+          </>
+        )}
+      </div>
+      {err && <p className="mt-2 text-[12px] font-medium text-negative">{err}</p>}
+    </section>
+  );
+}
+
 /* ── Type tabs ── */
 function TypeTabs({ active, onChange, settings, byType }) {
   return (
@@ -131,6 +267,7 @@ function TypeTabs({ active, onChange, settings, byType }) {
 export function PaymentMethodsPage() {
   const [settings, setSettings] = useState({ bank: true, upi: true, usdt: true });
   const [methods, setMethods] = useState([]);
+  const [rateInfo, setRateInfo] = useState({ mode: 'auto', rate: 0, marketRate: 0, marginPct: 0, source: null, updatedAt: null, stale: false, delayed: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState(null); // { id, text }
@@ -142,6 +279,7 @@ export function PaymentMethodsPage() {
     paymentMethodsService.list()
       .then((data) => {
         setSettings(data.settings);
+        if (data.rateInfo) setRateInfo(data.rateInfo);
         setMethods(data.methods || []);
       })
       .catch((err) => setError(err.message || 'Failed to load payment methods.'))
@@ -290,6 +428,21 @@ export function PaymentMethodsPage() {
       ) : (
         <>
           <CoveragePanel settings={settings} byType={byType} onPick={setTab} />
+
+          <InrRatePanel
+            info={rateInfo}
+            onSave={async (patch) => {
+              const saved = await paymentMethodsService.updateRateSettings(patch);
+              if (saved?.rateInfo) setRateInfo(saved.rateInfo);
+              if (saved?.warning) setError(`Saved, but the live rate could not be fetched: ${saved.warning}`);
+              else flash('INR rate settings saved.');
+            }}
+            onRefresh={async () => {
+              const saved = await paymentMethodsService.refreshRate();
+              if (saved?.rateInfo) setRateInfo(saved.rateInfo);
+              flash('Rate refreshed from the live feed.');
+            }}
+          />
 
           <TypeTabs active={tab} onChange={setTab} settings={settings} byType={byType} />
 

@@ -13,7 +13,6 @@ const DEFAULT_METHODS = {
     processingIcon: Clock,
     processingColor: 'var(--warning)',
     fee: 'Free',
-    minDeposit: '$50',
   },
   upi: {
     id: 'upi',
@@ -25,7 +24,6 @@ const DEFAULT_METHODS = {
     processingIcon: Zap,
     processingColor: 'var(--positive)',
     fee: '0%',
-    minDeposit: '₹100',
   },
   crypto: {
     id: 'crypto',
@@ -37,7 +35,6 @@ const DEFAULT_METHODS = {
     processingIcon: Clock,
     processingColor: 'var(--warning)',
     fee: '0%',
-    minDeposit: '$20',
   }
 };
 

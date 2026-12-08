@@ -1,13 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownLeft, CheckCircle2, Clock, Download, Plus, ShieldAlert, TrendingUp, XCircle } from 'lucide-react';
+import { ArrowDownLeft, CheckCircle2, Clock, Plus, RotateCcw, ShieldAlert, TrendingUp, XCircle } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
 import { adminFinanceApi } from '../services/finance.api';
 import { KpiCard, StatusBadge, RiskBadge, MethodBadge, AmountCell, Toast } from '../components/FinanceComponents';
 import { UserCell, QuickActions } from '../components/FinanceDrawer';
 import { NewDepositDrawer } from '../components/NewDepositDrawer';
 import { MainTable, TableToolbar } from '@/components/common/table';
-import { ConfirmDialog } from '@/components/overlays/ConfirmDialog';
+import { DepositActionDialog } from '../components/DepositActionDialog';
 
 const PAGE = {
   accent: 'var(--cyan)',
@@ -35,10 +35,10 @@ function DepositsPage() {
     fetchDeposits();
   }, []);
 
-  const [confirm, setConfirm] = useState(null); // { type: 'approve' | 'reject', row }
+  const [confirm, setConfirm] = useState(null); // { type: 'approve' | 'reject' | 'flag' | 'revert', row }
   const [busy, setBusy] = useState(false);
 
-  const handleConfirm = async () => {
+  const handleConfirm = async (reason) => {
     if (!confirm) return;
     const { type, row } = confirm;
     setBusy(true);
@@ -46,13 +46,19 @@ function DepositsPage() {
       if (type === 'approve') {
         await adminFinanceApi.approveDeposit(row.id);
         act('Approved', row.id);
-      } else {
-        await adminFinanceApi.rejectDeposit(row.id, 'Manually rejected by Admin');
+      } else if (type === 'reject') {
+        await adminFinanceApi.rejectDeposit(row.id, reason);
         act('Rejected', row.id);
+      } else if (type === 'flag') {
+        await adminFinanceApi.flagDeposit(row.id, reason);
+        act('Flagged', row.id);
+      } else {
+        await adminFinanceApi.revertDeposit(row.id, reason);
+        act('Approval reverted', row.id);
       }
       fetchDeposits();
     } catch (e) {
-      act(type === 'approve' ? 'Failed to approve' : 'Failed to reject', e.message);
+      act(`Failed to ${type}`, e.message);
     } finally {
       setBusy(false);
       setConfirm(null);
@@ -88,24 +94,51 @@ function DepositsPage() {
     return r;
   }, [deposits, search, statusF, methodF]);
 
+  const describe = ({ type, row }) => {
+    const usd = `$${(parseFloat(row.amount) || 0).toFixed(2)}`;
+    const who = row.recipient?.name || 'the user';
+    const paid = row.currency === 'INR' && row.originalAmount
+      ? ` (client paid ₹${parseFloat(row.originalAmount).toLocaleString('en-IN')} at ₹${parseFloat(row.exchangeRate)} per $1)`
+      : '';
+    if (type === 'approve') return `${usd}${paid} will be credited to ${who}'s MT5 account ${row.accountId} (deposit #${row.id}).`;
+    if (type === 'reject') return `Deposit #${row.id} of ${usd} from ${who} will be rejected. Nothing is credited.`;
+    if (type === 'flag') return `Deposit #${row.id} of ${usd} from ${who} will be held for review.`;
+    return `${usd} will be withdrawn from ${who}'s MT5 account ${row.accountId} and deposit #${row.id} will be marked reverted. This fails if the account no longer has that much balance.`;
+  };
+
   const paged = filtered.slice((page - 1) * PER, page * PER);
-  const vol24 = deposits
-    .filter((d) => d.status?.toUpperCase() !== 'FAILED' && d.status?.toUpperCase() !== 'REJECTED')
+  // Only money actually credited counts as volume (pending, rejected, reverted do not)
+  const approvedVolume = deposits
+    .filter((d) => d.status === 'approved')
     .reduce((s, d) => s + (parseFloat(d.amount) || 0), 0);
+  const fmtMoney = (n) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const kpis = [
-    { label: 'Total Deposits',  value: deposits.length, Icon: ArrowDownLeft, accent: 'var(--cyan)',     sub: 'all deposits',              trend: '+5.4%',          trendUp: true  },
-    { label: 'Pending',         value: deposits.filter((d) => d.status === 'pending').length,  Icon: Clock,        accent: 'var(--warning)',   sub: 'waiting for review',    trend: 'Requires action', trendUp: false },
-    { label: 'Approved',        value: deposits.filter((d) => d.status === 'approved').length, Icon: CheckCircle2, accent: 'var(--positive)',  sub: 'processed today',       trend: '+8.1%',          trendUp: true  },
-    { label: 'Failed/Rejected', value: deposits.filter((d) => ['failed', 'rejected'].includes(d.status)).length,   Icon: XCircle,      accent: 'var(--negative)',  sub: 'failed deposits',       trend: '0 new',          trendUp: true  },
-    { label: 'Flagged',         value: deposits.filter((d) => d.status === 'flagged').length,  Icon: ShieldAlert,  accent: 'var(--negative)',  sub: 'flagged for review',    trend: 'AML Hold',       trendUp: false },
-    { label: '24h Volume',      value: `$${(vol24 / 1000).toFixed(1)}K`, Icon: TrendingUp, accent: 'var(--brand)', sub: 'total deposited today', trend: '+12.3%',         trendUp: true  },
+    { label: 'Total Deposits',  value: deposits.length, Icon: ArrowDownLeft, accent: 'var(--cyan)',    sub: 'all deposits' },
+    { label: 'Pending',         value: deposits.filter((d) => d.status === 'pending').length,  Icon: Clock,        accent: 'var(--warning)',  sub: 'waiting for review' },
+    { label: 'Approved',        value: deposits.filter((d) => d.status === 'approved').length, Icon: CheckCircle2, accent: 'var(--positive)', sub: 'credited to MT5' },
+    { label: 'Rejected/Failed', value: deposits.filter((d) => ['failed', 'rejected'].includes(d.status)).length, Icon: XCircle, accent: 'var(--negative)', sub: 'not credited' },
+    { label: 'Flagged',         value: deposits.filter((d) => d.status === 'flagged').length,  Icon: ShieldAlert,  accent: 'var(--negative)', sub: 'held for review' },
+    { label: 'Reverted',        value: deposits.filter((d) => d.status === 'reverted').length, Icon: RotateCcw,    accent: 'var(--warning)',  sub: 'approval taken back' },
+    { label: 'Approved Volume', value: fmtMoney(approvedVolume), Icon: TrendingUp, accent: 'var(--brand)', sub: 'USD credited' },
   ];
 
   const columns = [
     { key: 'id',         label: 'ID',   render: (val) => <span className="font-mono text-[12px] font-bold text-brand">{val}</span> },
     { key: 'user',       label: 'User',         render: (_, row) => <UserCell u={{ name: row.recipient?.name || row.creator?.name || 'Unknown', email: row.recipient?.email, uid: `U-${row.createdFor}` }} /> },
-    { key: 'amount',     label: 'Amount',       render: (val) => <AmountCell value={val ? `$${parseFloat(val).toFixed(2)}` : '$0.00'} type="DEPOSIT" /> },
+    {
+      key: 'amount', label: 'Amount',
+      render: (val, row) => (
+        <div className="flex flex-col">
+          <AmountCell value={val ? `$${parseFloat(val).toFixed(2)}` : '$0.00'} type="DEPOSIT" />
+          {row.currency === 'INR' && row.originalAmount && (
+            <span className="font-mono text-[10.5px] text-text-muted/70">
+              paid ₹{parseFloat(row.originalAmount).toLocaleString('en-IN')} @ {parseFloat(row.exchangeRate)}
+            </span>
+          )}
+        </div>
+      ),
+    },
     { key: 'type',       label: 'Method',       render: (val) => <MethodBadge value={val || 'Unknown'} /> },
     { key: 'status',     label: 'Status',       render: (val) => <StatusBadge value={val} /> },
     { key: 'createdAt',  label: 'Created',      render: (val) => <span className="font-mono text-[12px] text-text-muted/75">{new Date(val).toLocaleDateString()}</span> },
@@ -115,18 +148,11 @@ function DepositsPage() {
       render: (_, row) => (
         <div onClick={(e) => e.stopPropagation()}>
           <QuickActions
-            row={row}
+            row={{ ...row, canApproveFlagged: true, flagPendingOnly: true }}
             onApprove={() => setConfirm({ type: 'approve', row })}
             onReject={() => setConfirm({ type: 'reject', row })}
-            onFlag={async () => {
-              try {
-                await adminFinanceApi.flagDeposit(row.id, 'Flagged for AML/Review by Admin');
-                act('Flagged', row.id);
-                fetchDeposits();
-              } catch (e) {
-                act('Failed to flag', e.message);
-              }
-            }}
+            onFlag={() => setConfirm({ type: 'flag', row })}
+            onRevert={() => setConfirm({ type: 'revert', row })}
           />
         </div>
       ),
@@ -161,13 +187,6 @@ function DepositsPage() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => act('Exported', 'deposits')}
-              className="group flex items-center gap-1.5 h-8 px-3 rounded-[8px] border border-border/20 bg-surface-elevated text-text-muted/85 hover:text-text hover:border-border/40 text-[12px] font-semibold transition-all cursor-pointer"
-            >
-              <Download size={12} className="transition-transform duration-300 group-hover:-translate-y-0.5" /> Export
-            </button>
-            <button
-              type="button"
               onClick={() => setIsDrawerOpen(true)}
               className="group flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-brand text-text-on-accent border border-brand/20 text-[12px] font-bold transition-all duration-300 ease-out transform-gpu will-change-transform hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
             >
@@ -177,7 +196,7 @@ function DepositsPage() {
         </header>
 
         {/* ── KPI Grid ── */}
-        <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
           {kpis.map((k) => (
             <KpiCard key={k.label} {...k} />
           ))}
@@ -192,10 +211,10 @@ function DepositsPage() {
             </div>
             <div className="flex-1">
               <h4 className="text-[13px] font-bold text-negative font-heading">
-                {deposits.filter((d) => d.status === 'flagged').length} Deposits Flagged for Review
+                {deposits.filter((d) => d.status === 'flagged').length} Deposit(s) Flagged for Review
               </h4>
               <p className="text-[12px] text-negative/80 font-heading mt-1 leading-relaxed">
-                These deposits need approval before crediting to user accounts.
+                Approve or reject them to release or close the request.
               </p>
             </div>
           </div>
@@ -222,7 +241,7 @@ function DepositsPage() {
                     className="h-7 rounded-[7px] border border-border/20 bg-bg text-[12.5px] text-text px-2 pr-5 outline-none focus:border-brand/40 transition-all cursor-pointer appearance-none"
                     style={{ minWidth: '70px' }}
                   >
-                    {['ALL', 'PENDING', 'APPROVED', 'FLAGGED', 'FAILED'].map((opt) => (
+                    {['ALL', 'PENDING', 'APPROVED', 'FLAGGED', 'REJECTED', 'REVERTED', 'FAILED'].map((opt) => (
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
                   </select>
@@ -238,7 +257,7 @@ function DepositsPage() {
                   >
                     <option value="ALL">ALL</option>
                     <option value="bank">Bank Wire</option>
-                    <option value="card">Card</option>
+                    <option value="upi">UPI</option>
                     <option value="crypto">Crypto</option>
                     <option value="cash">Cash</option>
                   </select>
@@ -265,18 +284,19 @@ function DepositsPage() {
         </section>
       </div>
 
-      <ConfirmDialog
+      <DepositActionDialog
         open={!!confirm}
-        actionLabel="Deposit Review"
-        title={confirm?.type === 'approve' ? 'Approve this deposit?' : 'Reject this deposit?'}
-        description={
-          confirm
-            ? confirm.type === 'approve'
-              ? `$${(parseFloat(confirm.row.amount) || 0).toFixed(2)} will be credited to ${confirm.row.recipient?.name || 'the user'}'s MT5 account (deposit #${confirm.row.id}). This cannot be undone.`
-              : `Deposit #${confirm.row.id} of $${(parseFloat(confirm.row.amount) || 0).toFixed(2)} from ${confirm.row.recipient?.name || 'the user'} will be rejected. This cannot be undone.`
-            : ''
-        }
-        confirmLabel={busy ? 'Processing…' : confirm?.type === 'approve' ? 'Approve' : 'Reject'}
+        title={{
+          approve: 'Approve this deposit?',
+          reject: 'Reject this deposit?',
+          flag: 'Flag this deposit for review?',
+          revert: 'Revert this approved deposit?',
+        }[confirm?.type] || ''}
+        description={confirm ? describe(confirm) : ''}
+        reasonLabel={confirm?.type === 'revert' ? 'Reason for reverting' : 'Reason'}
+        reasonRequired={confirm?.type === 'revert'}
+        showReason={confirm?.type !== 'approve'}
+        confirmLabel={busy ? 'Processing…' : { approve: 'Approve', reject: 'Reject', flag: 'Flag', revert: 'Revert approval' }[confirm?.type]}
         confirmVariant={confirm?.type === 'approve' ? 'primary' : 'danger'}
         busy={busy}
         onClose={() => !busy && setConfirm(null)}

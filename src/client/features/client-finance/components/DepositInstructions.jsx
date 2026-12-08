@@ -39,7 +39,9 @@ function AccountPicker({ accounts, selectedId, onSelect }) {
   );
 }
 
-function InrNotice() {
+function InrNotice({ currency, amount, usdInrRate }) {
+  const inr = currency === 'INR';
+  const usd = inr && usdInrRate ? (Math.round(((parseFloat(amount) || 0) / usdInrRate) * 100) / 100).toFixed(2) : null;
   return (
     <div
       className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[12px] text-left w-full"
@@ -47,14 +49,16 @@ function InrNotice() {
     >
       <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--brand)' }} strokeWidth={2} />
       <span>
-        Pay the <strong style={{ color: 'var(--text)' }}>INR equivalent</strong> of your USD amount. We credit your account in USD at the day's rate after verification.
+        {inr
+          ? <>Pay exactly <strong style={{ color: 'var(--text)' }}>₹{(parseFloat(amount) || 0).toLocaleString('en-IN')}</strong>. It is credited to your account as <strong style={{ color: 'var(--text)' }}>${usd} USD</strong> at the locked rate of ₹{usdInrRate} per $1 after verification.</>
+          : <>Pay the <strong style={{ color: 'var(--text)' }}>INR equivalent</strong> of your USD amount. We credit your account in USD at the day's rate after verification.</>}
       </span>
     </div>
   );
 }
 
 /* ── Bank instructions ── */
-function BankInstructions({ bank, onProofUpload, proofFile, accountId }) {
+function BankInstructions({ bank, amount, currency, usdInrRate, onProofUpload, proofFile, accountId }) {
   const details = [
     ...(bank?.fields || []),
     ...(accountId ? [{ label: 'Payment Reference (MT5 Account)', value: String(accountId), highlight: true }] : []),
@@ -97,7 +101,7 @@ function BankInstructions({ bank, onProofUpload, proofFile, accountId }) {
         </span>
       </div>
 
-      {bank.currency === 'INR' && <InrNotice />}
+      {bank.currency === 'INR' && <InrNotice currency={currency} amount={amount} usdInrRate={usdInrRate} />}
 
       <div
         className="rounded-[13px] overflow-hidden"
@@ -315,7 +319,7 @@ function CryptoInstructions({ wallet, onProofUpload, proofFile }) {
 }
 
 /* ── UPI instructions ── */
-function UpiInstructions({ upi, amount, onProofUpload, proofFile }) {
+function UpiInstructions({ upi, amount, currency, usdInrRate, onProofUpload, proofFile }) {
   const { upiId, payeeName } = upi;
   const [copied, setCopied] = useState(false);
 
@@ -332,7 +336,7 @@ function UpiInstructions({ upi, amount, onProofUpload, proofFile }) {
           Pay with any UPI app
         </p>
         <p className="text-[12.5px] max-w-sm leading-relaxed" style={{ color: 'rgba(194,198,214,0.6)' }}>
-          {upi.qrImage ? 'Scan the QR code or pay' : 'Pay'} to the UPI ID below for your deposit of <strong style={{ color: 'var(--text)' }}>${parseFloat(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>.
+          {upi.qrImage ? 'Scan the QR code or pay' : 'Pay'} to the UPI ID below for your deposit of <strong style={{ color: 'var(--text)' }}>{currency === 'INR' ? '₹' : '$'}{parseFloat(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>.
         </p>
       </div>
 
@@ -372,7 +376,7 @@ function UpiInstructions({ upi, amount, onProofUpload, proofFile }) {
         )}
       </div>
 
-      <InrNotice />
+      <InrNotice currency={currency} amount={amount} usdInrRate={usdInrRate} />
 
       <div
         className="flex items-start gap-2.5 p-3.5 rounded-[10px] text-[11.5px] text-left w-full"
@@ -433,7 +437,7 @@ function UpiInstructions({ upi, amount, onProofUpload, proofFile }) {
  * DepositInstructions
  * Conditionally renders method-specific instructions.
  */
-export function DepositInstructions({ method, accounts = [], selectedAccountId, onSelectAccount, amount, accountId, onProofUpload, proofFile }) {
+export function DepositInstructions({ method, accounts = [], selectedAccountId, onSelectAccount, amount, accountId, onProofUpload, proofFile, currency = 'USD', usdInrRate = 0 }) {
   const selected = accounts.find((a) => String(a.id) === String(selectedAccountId)) || accounts[0];
 
   if (!selected) {
@@ -451,9 +455,9 @@ export function DepositInstructions({ method, accounts = [], selectedAccountId, 
   return (
     <div className="animate-in fade-in duration-300 flex flex-col gap-4">
       <AccountPicker accounts={accounts} selectedId={selected.id} onSelect={onSelectAccount} />
-      {method === 'bank'   && <BankInstructions key={selected.id} bank={selected} amount={amount} accountId={accountId} onProofUpload={onProofUpload} proofFile={proofFile} />}
+      {method === 'bank'   && <BankInstructions key={selected.id} bank={selected} amount={amount} currency={currency} usdInrRate={usdInrRate} accountId={accountId} onProofUpload={onProofUpload} proofFile={proofFile} />}
       {method === 'crypto' && <CryptoInstructions key={selected.id} wallet={selected} amount={amount} onProofUpload={onProofUpload} proofFile={proofFile} />}
-      {method === 'upi'    && <UpiInstructions key={selected.id} upi={selected} amount={amount} onProofUpload={onProofUpload} proofFile={proofFile} />}
+      {method === 'upi'    && <UpiInstructions key={selected.id} upi={selected} amount={amount} currency={currency} usdInrRate={usdInrRate} onProofUpload={onProofUpload} proofFile={proofFile} />}
     </div>
   );
 }

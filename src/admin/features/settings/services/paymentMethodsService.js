@@ -17,7 +17,7 @@ export const paymentMethodsService = {
   // → { settings: { bank, upi, usdt }, methods: [...] }
   async list() {
     const response = await apiClient.get('/payment-methods');
-    return response?.data || { settings: { bank: true, upi: true, usdt: true }, methods: [] };
+    return response?.data || { settings: { bank: true, upi: true, usdt: true }, usdInrRate: 0, methods: [] };
   },
 
   async create(payload) {
@@ -42,6 +42,20 @@ export const paymentMethodsService = {
   // Save display order for one group (a type, or a bank region): ids in their new order
   async reorder(ids) {
     await apiClient.put('/payment-methods/reorder', { ids });
+  },
+
+  // Master switch per type, e.g. { upi: false }
+  // USD/INR rate settings: { usdInrMode: 'auto'|'manual', usdInrMarginPct, usdInrRate (manual) }
+  // → { usdInrRate, rateInfo } (the response also carries `warning` if the live fetch failed)
+  async updateRateSettings(patch) {
+    const response = await apiClient.put('/payment-methods/settings', patch);
+    return { ...(response?.data || {}), warning: response?.warning };
+  },
+
+  // Fetch the market rate from the FX API now
+  async refreshRate() {
+    const response = await apiClient.post('/payment-methods/refresh-rate');
+    return response?.data || null;
   },
 
   // Master switch per type, e.g. { upi: false }

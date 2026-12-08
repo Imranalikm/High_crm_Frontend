@@ -1,9 +1,11 @@
-import React from 'react';
-import { Info, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Info, ChevronRight, ArrowRightLeft, Check } from 'lucide-react';
 import { usePlatformSettings } from '@/shared/features/settings/PlatformSettingsContext';
 import { Mt5AccountSelector } from './Mt5AccountSelector';
 
-const QUICK_AMOUNTS = ['100', '500', '1000', '5000'];
+const QUICK_AMOUNTS = { USD: ['100', '500', '1000', '5000'], INR: ['5000', '10000', '25000', '50000'] };
+const SYMBOL = { USD: '$', INR: '₹' };
+const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 function parseFeePercent(feeString) {
   if (!feeString) return 0;
@@ -18,7 +20,10 @@ function parseFeePercent(feeString) {
  * DepositAmountForm
  * Amount input + quick-pick chips + live fee preview + submit button.
  */
-export function DepositAmountForm({ method, amount, onChange, accountId, onAccountChange, mt5Accounts, onContinue }) {
+export function DepositAmountForm({
+  method, amount, onChange, accountId, onAccountChange, mt5Accounts, onContinue,
+  currency = 'USD', onCurrencyChange, inrAvailable = false, usdInrRate = 0,
+}) {
   const { clientSettings } = usePlatformSettings();
   const { gateways } = clientSettings;
 
@@ -32,18 +37,26 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
   const g = getGatewayConfig(method);
   const feeRate = parseFeePercent(g.fee);
   
-  const minAmounts = { card: 10, online: 10, bank: 50, crypto: 20, upi: 10, skrill: 10 };
   const selectedAccount = mt5Accounts?.find(a => String(a.accountid) === String(accountId));
-  const accountMin = selectedAccount?.minDeposit;
-  
-  const minAmount = (accountMin !== undefined && accountMin !== null && Number(accountMin) > 0) 
-    ? Number(accountMin) 
-    : (minAmounts[method] ?? 10);
+  // Only the first deposit on an account has a minimum (in USD); later deposits have none
+  const minUsd = selectedAccount?.isFirstDeposit ? Number(selectedAccount.minFirstDeposit) || 0 : 0;
 
-  const num       = parseFloat(amount) || 0;
-  const fee       = num * feeRate;
-  const netCredit = num - fee;
-  const isValid   = num >= minAmount && !!accountId;
+  const isInr = currency === 'INR' && inrAvailable;
+  const sym = SYMBOL[isInr ? 'INR' : 'USD'];
+  const num = parseFloat(amount) || 0;
+
+  // INR → USD: the client clicks "Convert to USD"; editing the INR amount asks to convert again
+  const [convertedKey, setConvertedKey] = useState(null);
+  const key = `${num}@${usdInrRate}`;
+  const isConverted = isInr && num > 0 && convertedKey === key;
+  const usdAmount = isInr ? (isConverted ? round2(num / usdInrRate) : 0) : num;
+  const previewUsd = isInr && num > 0 ? round2(num / usdInrRate) : 0;
+
+  const fee       = usdAmount * feeRate;
+  const netCredit = usdAmount - fee;
+  const belowMin  = minUsd > 0 && (isInr ? previewUsd : num) < minUsd;
+  const minInInr  = Math.ceil(minUsd * usdInrRate);
+  const isValid   = num > 0 && !belowMin && !!accountId && (!isInr || isConverted);
 
   const methodLabels = { card: 'Checkout', online: 'Checkout', bank: 'Bank Details', crypto: 'Show QR Code', upi: 'Checkout', skrill: 'Skrill Login' };
 
@@ -61,34 +74,55 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
         />
       </div>
 
+      {/* Currency (INR is offered for UPI and Indian bank transfers) */}
+      {inrAvailable && (
+        <div className="flex flex-col gap-2">
+          <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
+            Pay in
+          </label>
+          <div className="flex gap-2">
+            {['USD', 'INR'].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => onCurrencyChange?.(c)}
+                className="flex-1 h-10 rounded-[10px] text-[12.5px] font-bold cursor-pointer transition-all"
+                style={{
+                  background: currency === c ? 'color-mix(in srgb, var(--brand) 14%, transparent)' : 'var(--muted-surface)',
+                  border: `1px solid ${currency === c ? 'color-mix(in srgb, var(--brand) 40%, transparent)' : 'transparent'}`,
+                  color: currency === c ? 'var(--brand)' : 'rgba(194,198,214,0.55)',
+                }}
+              >
+                {c === 'USD' ? '$ USD' : '₹ INR'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Amount input */}
       <div className="flex flex-col gap-2">
         <label className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: 'rgba(194,198,214,0.4)' }}>
-          Deposit Amount (USD)
+          {isInr ? 'Amount you are paying (INR)' : 'Deposit Amount (USD)'}
         </label>
         <div className="relative">
           <span
             className="absolute left-4 top-1/2 -translate-y-1/2 font-mono font-bold text-[22px]"
             style={{ color: 'rgba(194,198,214,0.35)' }}
           >
-            $
+            {sym}
           </span>
           <input
             id="deposit-amount-input"
             type="number"
             value={amount}
             onChange={(e) => onChange(e.target.value)}
-            onBlur={() => {
-              if (amount && parseFloat(amount) < minAmount) {
-                onChange(minAmount.toString());
-              }
-            }}
             placeholder="0.00"
-            min={minAmount}
+            min="0"
             className="w-full h-16 pl-10 pr-5 rounded-[13px] font-mono font-black text-[24px] tracking-[-0.03em] outline-none transition-all duration-200"
             style={{
               background: 'var(--muted-surface)',
-              border: `1.5px solid ${amount && !isValid ? 'color-mix(in srgb, var(--negative) 45%, transparent)' : 'rgba(173,198,255,0.09)'}`,
+              border: `1.5px solid ${amount && belowMin ? 'color-mix(in srgb, var(--negative) 45%, transparent)' : 'rgba(173,198,255,0.09)'}`,
               color: 'var(--text)',
               caretColor: 'var(--brand)',
             }}
@@ -96,17 +130,17 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
         </div>
 
         {/* Validation message */}
-        {amount && !isValid && (
+        {amount && belowMin && (
           <p className="text-[11.5px] font-medium flex items-center gap-1.5" style={{ color: 'var(--negative)' }}>
             <Info size={12} strokeWidth={2} />
-            Minimum deposit is ${minAmount}
+            Minimum first deposit is ${minUsd}{isInr ? ` (about ₹${minInInr.toLocaleString('en-IN')})` : ''}
           </p>
         )}
       </div>
 
       {/* Quick picks */}
       <div className="flex flex-wrap gap-2">
-        {QUICK_AMOUNTS.map((v) => (
+        {QUICK_AMOUNTS[isInr ? 'INR' : 'USD'].map((v) => (
           <button
             key={v}
             id={`deposit-quick-${v}`}
@@ -122,13 +156,45 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
               color: amount === v ? 'var(--brand)' : 'rgba(194,198,214,0.55)',
             }}
           >
-            ${v}
+            {sym}{Number(v).toLocaleString('en-US')}
           </button>
         ))}
       </div>
 
+      {/* INR → USD conversion */}
+      {isInr && num > 0 && (
+        <div
+          className="rounded-[12px] p-4 flex flex-col gap-3"
+          style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 12%, transparent)' }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px]" style={{ color: 'rgba(194,198,214,0.55)' }}>Rate</span>
+            <span className="font-mono text-[12.5px] font-semibold text-text">1 USD = ₹{Number(usdInrRate).toLocaleString('en-IN', { maximumFractionDigits: 4 })}</span>
+          </div>
+          {isConverted ? (
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--positive)' }}><Check size={13} strokeWidth={3} /> Converted</span>
+              <span className="font-mono text-[15px] font-black" style={{ color: 'var(--positive)' }}>${usdAmount.toFixed(2)} USD</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConvertedKey(key)}
+              className="h-10 rounded-[10px] font-bold text-[12.5px] cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]"
+              style={{ background: 'var(--brand)', color: 'var(--text-on-accent)' }}
+            >
+              <ArrowRightLeft size={14} strokeWidth={2.5} />
+              Convert ₹{num.toLocaleString('en-IN')} to USD
+            </button>
+          )}
+          <p className="text-[11px]" style={{ color: 'rgba(194,198,214,0.45)' }}>
+            The rate is locked when you submit. The USD amount is what is credited to your MT5 account after approval.
+          </p>
+        </div>
+      )}
+
       {/* Fee preview */}
-      {num > 0 && (
+      {usdAmount > 0 && (
         <div
           className="rounded-[12px] p-4 flex flex-col gap-2 animate-in fade-in duration-200"
           style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 12%, transparent)' }}
@@ -137,7 +203,7 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
             Fee Breakdown
           </p>
           {[
-            { label: 'You Pay',    value: `$${num.toFixed(2)}`,        color: 'var(--text)' },
+            { label: isInr ? 'USD Amount' : 'You Pay',    value: `$${usdAmount.toFixed(2)}`,        color: 'var(--text)' },
             { label: `Processing Fee (${(feeRate * 100).toFixed(1)}%)`, value: fee > 0 ? `-$${fee.toFixed(2)}` : 'Free', color: fee > 0 ? 'var(--negative)' : 'var(--positive)' },
             { label: 'Net Credit', value: `$${netCredit.toFixed(2)}`,  color: 'var(--positive)', bold: true },
           ].map((row) => (
@@ -161,7 +227,10 @@ export function DepositAmountForm({ method, amount, onChange, accountId, onAccou
       >
         <Info size={13} className="shrink-0 mt-0.5" style={{ color: 'var(--brand)' }} strokeWidth={2} />
         <span>
-          Minimum deposit for this method is <strong style={{ color: 'var(--text)' }}>${minAmount}</strong>. Funds typically appear within minutes for card and crypto payments.
+          {minUsd > 0
+            ? <>The minimum first deposit for this account is <strong style={{ color: 'var(--text)' }}>${minUsd}</strong>. </>
+            : <>There is no minimum for this deposit. </>}
+          Your balance is updated once the payment is reviewed and approved.
         </span>
       </div>
 

@@ -19,7 +19,6 @@ export const groupService = {
     const formattedPayload = {
       ...payload,
       minFirstDeposit: Number(payload.minFirstDeposit || 0),
-      minDeposit: Number(payload.minDeposit || 0),
       minWithdrawal: Number(payload.minWithdrawal || 0),
       perProfileMaxAccount: Number(payload.perProfileMaxAccount || 0),
       maxWithdrawalPerDay: Number(payload.maxWithdrawalPerDay || 0)
@@ -32,7 +31,6 @@ export const groupService = {
     const formattedPayload = {
       ...payload,
       minFirstDeposit: Number(payload.minFirstDeposit || 0),
-      minDeposit: Number(payload.minDeposit || 0),
       minWithdrawal: Number(payload.minWithdrawal || 0),
       perProfileMaxAccount: Number(payload.perProfileMaxAccount || 0),
       maxWithdrawalPerDay: Number(payload.maxWithdrawalPerDay || 0)

@@ -645,16 +645,19 @@ function MethodBadge({ value }) {
 }
 
 /* ── Row quick-action buttons ────────────────────────────────── */
-function QuickActions({ row, onApprove, onReject, onFlag, onRetry }) {
+function QuickActions({ row, onApprove, onReject, onFlag, onRetry, onRevert }) {
+  const status = String(row.status || '').toUpperCase();
   return (
     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-      {onApprove && row.status === 'PENDING' &&
+      {onApprove && (status === 'PENDING' || (status === 'FLAGGED' && row.canApproveFlagged)) &&
         <button onClick={e => { e.stopPropagation(); onApprove(row); }} className="w-6 h-6 rounded-[5px] border border-positive/20 bg-positive/[0.07] text-positive flex items-center justify-center cursor-pointer hover:brightness-110" title="Approve"><Check size={10} /></button>}
-      {onReject && (row.status === 'PENDING' || row.status === 'FLAGGED') &&
+      {onReject && (status === 'PENDING' || status === 'FLAGGED') &&
         <button onClick={e => { e.stopPropagation(); onReject(row); }} className="w-6 h-6 rounded-[5px] border border-negative/20 bg-negative/[0.07] text-negative flex items-center justify-center cursor-pointer hover:brightness-110" title="Reject"><X size={10} /></button>}
-      {onFlag && row.status !== 'FLAGGED' &&
+      {onFlag && (!row.flagPendingOnly || status === 'PENDING') && status !== 'FLAGGED' &&
         <button onClick={e => { e.stopPropagation(); onFlag(row); }} className="w-6 h-6 rounded-[5px] border border-warning/20 flex items-center justify-center text-warning/60 hover:text-warning cursor-pointer" title="Flag"><Flag size={10} /></button>}
-      {onRetry && row.status === 'FAILED' &&
+      {onRevert && status === 'APPROVED' &&
+        <button onClick={e => { e.stopPropagation(); onRevert(row); }} className="w-6 h-6 rounded-[5px] border border-warning/20 bg-warning/[0.07] text-warning flex items-center justify-center cursor-pointer hover:brightness-110" title="Revert approval"><RefreshCw size={10} /></button>}
+      {onRetry && status === 'FAILED' &&
         <button onClick={e => { e.stopPropagation(); onRetry(row); }} className="w-6 h-6 rounded-[5px] border border-cyan/20 bg-cyan/[0.07] text-cyan flex items-center justify-center cursor-pointer hover:brightness-110" title="Retry"><RefreshCw size={10} /></button>}
     </div>
   );

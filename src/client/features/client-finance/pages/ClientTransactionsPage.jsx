@@ -99,7 +99,8 @@ export function ClientTransactionsPage() {
             'approved': 'COMPLETED',
             'rejected': 'REJECTED',
             'failed': 'FAILED',
-            'flagged': 'FLAGGED'
+            'flagged': 'FLAGGED',
+            'reverted': 'REVERSED'
           };
 
           return {
@@ -294,7 +295,7 @@ export function ClientTransactionsPage() {
 
     filteredTransactions.forEach((t) => {
       if (t.type === 'Deposit') {
-        totalDeposits += Math.abs(t.amount);
+        if (t.status === 'COMPLETED') totalDeposits += Math.abs(t.amount);
       } else if (t.type === 'Withdrawal') {
         totalWithdrawals += Math.abs(t.amount);
       }
@@ -452,7 +453,8 @@ export function ClientTransactionsPage() {
     { value: 'FAILED', label: 'FAILED' },
     { value: 'CANCELED', label: 'CANCELED' },
     { value: 'REJECTED', label: 'REJECTED' },
-    { value: 'FLAGGED', label: 'FLAGGED' }
+    { value: 'FLAGGED', label: 'FLAGGED' },
+    { value: 'REVERSED', label: 'REVERSED' }
   ];
 
   const dateOptions = [

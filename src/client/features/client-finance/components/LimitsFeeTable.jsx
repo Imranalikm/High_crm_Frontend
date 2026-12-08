@@ -29,7 +29,6 @@ export function LimitsFeeTable() {
     .filter((g) => g.enabled)
     .map((g) => {
       let method = g.name;
-      let minDeposit = '$10';
       let maxDeposit = 'Unlimited';
       let depositFee = g.fee || '0%';
       let minWithdraw = `$${globalFees.minWithdrawal || '10'}`;
@@ -40,31 +39,26 @@ export function LimitsFeeTable() {
 
       if (g.id === 'stripe') {
         method = 'Credit / Debit Card';
-        minDeposit = '$10';
         maxDeposit = '$10,000 / day';
         withdrawFee = '1.5%';
       } else if (g.id === 'swift') {
         method = 'Bank Transfer (SWIFT/SEPA)';
-        minDeposit = '$50';
         maxDeposit = `$${parseFloat(globalFees.maxWithdrawal || 50000).toLocaleString()} / day`;
         processing = `${globalFees.processingDelay || '1'}–3 Business Days`;
         processingColor = 'var(--warning)';
       } else if (g.id === 'fireblocks') {
         method = `Crypto (${g.rails?.slice(0, 3)?.join('/') || 'USDT/BTC/ETH'})`;
-        minDeposit = '$20';
         maxDeposit = 'Unlimited';
         processing = '10–30 Minutes';
         processingColor = 'var(--cyan)';
       } else if (g.id === 'skrill') {
         method = 'Skrill Wallet';
-        minDeposit = '$10';
         maxDeposit = '$20,000 / day';
         processing = 'Instant';
       }
 
       return {
         method,
-        minDeposit,
         maxDeposit,
         depositFee,
         minWithdraw,
@@ -85,7 +79,6 @@ export function LimitsFeeTable() {
 
   const cols = [
     { key: 'method',       label: 'Method',          align: 'left'  },
-    { key: 'minDeposit',   label: 'Min Deposit',     align: 'right' },
     { key: 'maxDeposit',   label: 'Max Deposit',     align: 'right' },
     { key: 'depositFee',   label: 'Deposit Fee',     align: 'right' },
     { key: 'minWithdraw',  label: 'Min Withdraw',    align: 'right' },
