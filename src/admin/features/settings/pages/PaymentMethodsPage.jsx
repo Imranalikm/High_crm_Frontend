@@ -7,6 +7,7 @@ import { SortableGrid } from '../components/SortableGrid';
 import { TYPE_META, TYPE_ORDER, tint } from '../configs/paymentMethods.config';
 import { paymentMethodsService } from '../services/paymentMethodsService';
 import { getUploadUrl } from '@/shared/utils/uploadUrl';
+import { socketClient } from '@/shared/api/client/socketClient';
 
 const LANES = [
   { region: 'IN', title: 'Clients in India' },
@@ -155,8 +156,8 @@ function InrRatePanel({ info, onSave, onRefresh }) {
       {auto && (info.stale || info.delayed) && (
         <p className="mt-2 rounded-[8px] border border-warning/30 bg-warning/[0.07] px-3 py-2 text-[12px] text-warning">
           {info.stale
-            ? 'The live rate could not be refreshed for over 48 hours, so INR deposits are switched off until it can. Use Refresh now or switch to Manual.'
-            : 'The live rate has not refreshed for a few hours. The last good rate is still being used.'}
+            ? 'The live rate has not refreshed for over an hour, so INR deposits are switched off until it does. Check the XCHANGE_API_KEY and the server log, use Refresh now, or switch to Manual.'
+            : 'The live rate has not refreshed for a few minutes. The last good rate is still being used.'}
         </p>
       )}
 
@@ -284,6 +285,16 @@ export function PaymentMethodsPage() {
       })
       .catch((err) => setError(err.message || 'Failed to load payment methods.'))
       .finally(() => setLoading(false));
+  }, []);
+
+  // Rate panel follows the server's live pushes (every refresh, and every settings change by another admin)
+  useEffect(() => {
+    const token = localStorage.getItem('admin_token');
+    if (!token) return undefined;
+    const socket = socketClient.connect(token);
+    const onInfo = (info) => { if (info) setRateInfo(info); };
+    socket.on('fx:rateInfo', onInfo);
+    return () => { socket.off('fx:rateInfo', onInfo); };
   }, []);
 
   // Confirmation toast clears itself

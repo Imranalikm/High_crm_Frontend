@@ -18,7 +18,7 @@ export function InstallPrompt() {
   if (!forceShow && (!ready || installDismissed())) return null;
 
   return (
-    <div role="dialog" aria-label="Install app" className="fixed bottom-40 left-1/2 z-[150] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-fade-up md:bottom-5 md:left-auto md:right-5 md:translate-x-0">
+    <div role="dialog" aria-label="Install app" className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[150] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 animate-in fade-in slide-in-from-top-4 duration-300 md:left-auto md:right-5 md:top-[4.5rem] md:translate-x-0">
       <div className="flex items-start gap-3 rounded-2xl border border-border/40 bg-surface/95 p-3.5 shadow-2xl backdrop-blur-xl">
         <img src="/pwa/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">

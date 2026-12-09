@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLiveFxRate } from '@/shared/hooks/useLiveFxRate';
 import { Send, Wallet, Search } from 'lucide-react';
 import { FinanceDrawer, DrawerSection, DF, DGrid } from './FinanceDrawer';
 import { adminFinanceApi } from '../services/finance.api';
@@ -19,7 +20,8 @@ export function NewDepositDrawer({ open, onClose, onCreated }) {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [usdInrRate, setUsdInrRate] = useState(0);
+  const [fetchedRate, setUsdInrRate] = useState(0);
+  const usdInrRate = useLiveFxRate(fetchedRate);
   const [currency, setCurrency] = useState('USD');
 
   useEffect(() => {

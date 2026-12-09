@@ -22,7 +22,7 @@ function parseFeePercent(feeString) {
  */
 export function DepositAmountForm({
   method, amount, onChange, accountId, onAccountChange, mt5Accounts, onContinue,
-  currency = 'USD', onCurrencyChange, inrAvailable = false, usdInrRate = 0,
+  currency = 'USD', onCurrencyChange, inrAvailable = false, usdInrRate = 0, onRateLock,
 }) {
   const { clientSettings } = usePlatformSettings();
   const { gateways } = clientSettings;
@@ -45,11 +45,14 @@ export function DepositAmountForm({
   const sym = SYMBOL[isInr ? 'INR' : 'USD'];
   const num = parseFloat(amount) || 0;
 
-  // INR → USD: the client clicks "Convert to USD"; editing the INR amount asks to convert again
-  const [convertedKey, setConvertedKey] = useState(null);
-  const key = `${num}@${usdInrRate}`;
-  const isConverted = isInr && num > 0 && convertedKey === key;
-  const usdAmount = isInr ? (isConverted ? round2(num / usdInrRate) : 0) : num;
+  // INR → USD: "Convert to USD" freezes the rate the client saw, so a live rate tick cannot change the
+  // numbers under them. Editing the INR amount asks to convert again; a moved rate offers "Update".
+  const [converted, setConverted] = useState(null); // { num, rate }
+  const isConverted = isInr && num > 0 && converted?.num === num;
+  const rateUsed = isConverted ? converted.rate : usdInrRate;
+  const rateMoved = isConverted && Math.abs(usdInrRate - converted.rate) > 0.00005 && usdInrRate > 0;
+  const lockRate = () => { setConverted({ num, rate: usdInrRate }); onRateLock?.(usdInrRate); };
+  const usdAmount = isInr ? (isConverted ? round2(num / rateUsed) : 0) : num;
   const previewUsd = isInr && num > 0 ? round2(num / usdInrRate) : 0;
 
   const fee       = usdAmount * feeRate;
@@ -168,9 +171,17 @@ export function DepositAmountForm({
           style={{ background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 12%, transparent)' }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>Rate</span>
-            <span className="font-mono text-[12.5px] font-semibold text-text">1 USD = ₹{Number(usdInrRate).toLocaleString('en-IN', { maximumFractionDigits: 4 })}</span>
+            <span className="flex items-center gap-1.5 text-[12px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 80%, transparent)' }}>
+              {isConverted ? 'Locked rate' : <><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-positive" />Live rate</>}
+            </span>
+            <span className="font-mono text-[12.5px] font-semibold text-text">1 USD = ₹{Number(rateUsed).toLocaleString('en-IN', { maximumFractionDigits: 4 })}</span>
           </div>
+          {rateMoved && (
+            <div className="flex items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-[11.5px]" style={{ background: 'color-mix(in srgb, var(--warning) 10%, transparent)', color: 'var(--warning)' }}>
+              <span>Rate is now ₹{Number(usdInrRate).toLocaleString('en-IN', { maximumFractionDigits: 4 })}.</span>
+              <button type="button" onClick={lockRate} className="shrink-0 cursor-pointer font-bold underline">Update</button>
+            </div>
+          )}
           {isConverted ? (
             <div className="flex items-center justify-between">
               <span className="text-[12px] flex items-center gap-1.5" style={{ color: 'var(--positive)' }}><Check size={13} strokeWidth={3} /> Converted</span>
@@ -179,7 +190,7 @@ export function DepositAmountForm({
           ) : (
             <button
               type="button"
-              onClick={() => setConvertedKey(key)}
+              onClick={lockRate}
               className="h-10 rounded-[10px] font-bold text-[12.5px] cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]"
               style={{ background: 'var(--brand)', color: 'var(--text-on-accent)' }}
             >
@@ -188,7 +199,7 @@ export function DepositAmountForm({
             </button>
           )}
           <p className="text-[11px]" style={{ color: 'color-mix(in srgb, var(--text-muted) 76%, transparent)' }}>
-            The rate is locked when you submit. The USD amount is what is credited to your MT5 account after approval.
+            The final rate is fixed when you submit and shown in your transaction. The USD amount is what is credited to your MT5 account after approval.
           </p>
         </div>
       )}

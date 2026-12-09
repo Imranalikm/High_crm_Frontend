@@ -6,6 +6,7 @@
  * Responsive grid side-by-side layout centered on the page.
  */
 
+import { useLiveFxRate } from '@/shared/hooks/useLiveFxRate';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, Lock, Check } from 'lucide-react';
@@ -199,7 +200,9 @@ export function DepositPage() {
   const [transactionId, setTransactionId] = useState('');
   const [depositProof, setDepositProof] = useState(null);
   const [currency, setCurrency] = useState('USD');
-  const [usdInrRate, setUsdInrRate] = useState(0);
+  const [fetchedRate, setFetchedRate] = useState(0);
+  const usdInrRate = useLiveFxRate(fetchedRate); // follows the server's live pushes
+  const [lockedRate, setLockedRate] = useState(0); // the rate the client converted at
 
   // Company accounts the client can pay into, grouped by type (bank filtered to their region server-side)
   const [paymentMethods, setPaymentMethods] = useState(null);
@@ -213,7 +216,7 @@ export function DepositPage() {
         if (!active) return;
         const methods = d?.methods || { bank: [], upi: [], usdt: [] };
         setPaymentMethods(methods);
-        setUsdInrRate(Number(d?.usdInrRate) || 0);
+        setFetchedRate(Number(d?.usdInrRate) || 0);
         // Default to the first method type that has accounts
         const first = Object.keys(METHOD_ACCOUNT_KEY).find((id) => (methods[METHOD_ACCOUNT_KEY[id]] || []).length > 0);
         if (first) setMethod(first);
@@ -269,6 +272,7 @@ export function DepositPage() {
       formData.append('amount', amount);
       formData.append('type', method);
       formData.append('currency', activeCurrency);
+      if (activeCurrency === 'INR') formData.append('expectedRate', String(lockedRate || usdInrRate));
       formData.append('note', `Deposit via ${method}`);
       if (selectedAccountId) formData.append('paymentMethodId', selectedAccountId);
       if (transactionId) formData.append('transactionId', transactionId);
@@ -353,6 +357,7 @@ export function DepositPage() {
                   onAccountChange={setAccountId}
                   mt5Accounts={mt5Accounts}
                   onContinue={handleStep2Next}
+                  onRateLock={setLockedRate}
                   currency={activeCurrency}
                   onCurrencyChange={handleCurrencyChange}
                   inrAvailable={inrAvailable}
@@ -420,7 +425,7 @@ export function DepositPage() {
 
         {/* Summary sidebar */}
         <div className="sm:col-span-1">
-          <SummarySidebar method={method} amount={amount} step={step} currency={activeCurrency} usdInrRate={usdInrRate} />
+          <SummarySidebar method={method} amount={amount} step={step} currency={activeCurrency} usdInrRate={lockedRate > 0 && activeCurrency === 'INR' ? lockedRate : usdInrRate} />
         </div>
       </div>
     </div>
