@@ -150,7 +150,7 @@ export function NotificationsWidget() {
                     <span className="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 bg-brand animate-pulse" />
                   )}
                 </div>
-                <p className="text-[11px] text-text-muted mt-0.5 leading-normal line-clamp-2" title={n.body}>{n.body}</p>
+                <p className="text-[11px] text-text-muted mt-0.5 leading-normal line-clamp-2 [overflow-wrap:anywhere]" title={n.body}>{n.body}</p>
                 <p className="text-[9.5px] mt-1 font-mono text-text-muted">{n.ts}</p>
               </div>
             </div>

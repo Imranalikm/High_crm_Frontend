@@ -47,6 +47,7 @@ import UserReportsPage from '@/admin/features/reports/pages/UserReportsPage';
 import SystemReportsPage from '@/admin/features/reports/pages/SystemReportsPage';
 import { ExportCenterPage } from '@/admin/features/reports/pages/ExportCenterPage';
 import SupportPage from '@/admin/features/support/pages/SupportPage';
+import NotificationsPage from '@/admin/features/notifications/pages/NotificationsPage';
 import { TicketDetailPage } from '@/admin/features/support/pages/TicketDetailPage';
 import SettingsPage from '@/admin/features/settings/pages/SettingsPage';
 import RolesPermissionsPage from '@/admin/features/roles-permissions/pages/RolesPermissionsPage';
@@ -113,6 +114,7 @@ const adminPageRegistry = {
   'reports/users': UserReportsPage,
   'reports/system': SystemReportsPage,
   'reports/exports': ExportCenterPage,
+  'notifications/workspace': NotificationsPage,
   'support/support-workspace': SupportPage,
   'support/ticket-detail': TicketDetailPage,
   'settings/settings-workspace': SettingsPage,

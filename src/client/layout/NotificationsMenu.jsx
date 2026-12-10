@@ -88,7 +88,7 @@ export function NotificationsMenu() {
                         <span className={`text-[12.5px] leading-snug ${n.isRead ? 'font-medium text-text-muted' : 'font-semibold text-text'}`}>{n.title}</span>
                         {!n.isRead && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand" />}
                       </span>
-                      {n.message && <span className="mt-0.5 line-clamp-2 block text-[11.5px] text-text-muted">{n.message}</span>}
+                      {n.message && <span className="mt-0.5 line-clamp-2 block text-[11.5px] text-text-muted [overflow-wrap:anywhere]">{n.message}</span>}
                       <span className="mt-1 block text-[10.5px] text-text-muted/70">{timeAgo(n.createdAt)}</span>
                     </span>
                   </button>

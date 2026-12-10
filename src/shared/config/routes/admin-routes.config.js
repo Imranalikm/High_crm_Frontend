@@ -1,4 +1,5 @@
 import {
+  Bell,
   Copy,
   FileText,
   LayoutDashboard,
@@ -583,6 +584,26 @@ export const adminRouteModules = [
         permission: PERMISSIONS.reports.export,
         meta: [
           { pattern: '/admin/reports/exports', title: 'Export Center', section: 'Reports', permission: PERMISSIONS.reports.export },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: Bell,
+    navSection: 'management',
+    permission: PERMISSIONS.settings.view,
+    defaultPath: '/admin/notifications',
+    routes: [
+      {
+        id: 'notifications-send',
+        path: 'notifications',
+        pageKey: 'notifications/workspace',
+        navLabel: 'Send & History',
+        permission: PERMISSIONS.settings.view,
+        meta: [
+          { pattern: '/admin/notifications', title: 'Notifications', section: 'Notifications', permission: PERMISSIONS.settings.view },
         ],
       },
     ],

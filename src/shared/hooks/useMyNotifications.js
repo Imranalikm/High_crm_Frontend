@@ -8,7 +8,9 @@ import { socketClient } from '@/shared/api/client/socketClient';
  * shares the same list and unread count. New ones arrive live over Socket.IO
  * ("new_notification" on the user's own room).
  */
-let state = { items: [], unreadCount: 0, loaded: false, error: null };
+const EMPTY = { items: [], unreadCount: 0, loaded: false, error: null };
+let state = EMPTY;
+let session = 0; // bumped on reset, so a late response from the previous login is dropped
 const listeners = new Set();
 let consumers = 0;
 let socket = null;
@@ -21,15 +23,17 @@ const getSnapshot = () => state;
 
 function load() {
   if (loading) return loading;
-  loading = apiClient.get('/notifications/my?limit=30')
-    .then((res) => setState({
+  const startedIn = session;
+  const request = apiClient.get('/notifications/my?limit=30')
+    .then((res) => startedIn === session && setState({
       items: Array.isArray(res?.data) ? res.data : [],
       unreadCount: Number(res?.unreadCount) || 0,
       loaded: true,
       error: null,
     }))
-    .catch((err) => setState({ loaded: true, error: err?.message || 'Failed to load notifications' }))
-    .finally(() => { loading = null; });
+    .catch((err) => startedIn === session && setState({ loaded: true, error: err?.message || 'Failed to load notifications' }))
+    .finally(() => { if (loading === request) loading = null; });
+  loading = request;
   return loading;
 }
 
@@ -57,14 +61,26 @@ function disconnect() {
   socket = null;
 }
 
+/** Forget this login's list: the next person to sign in on this tab starts empty. */
+function reset() {
+  session += 1;
+  loading = null;
+  setState(EMPTY);
+}
+
 export async function markNotificationRead(id) {
   const target = state.items.find((n) => n.id === id);
-  if (!target || target.isRead) return;
-  setState({
-    items: state.items.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
-    unreadCount: Math.max(0, state.unreadCount - 1),
-  });
-  try { await apiClient.put(`/notifications/${id}/read`); } catch { load(); }
+  if (target?.isRead) return;
+  if (target) {
+    setState({
+      items: state.items.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
+      unreadCount: Math.max(0, state.unreadCount - 1),
+    });
+  }
+  try {
+    await apiClient.put(`/notifications/${id}/read`);
+    if (!target) load(); // older than the loaded list: refresh the unread count
+  } catch { load(); }
 }
 
 export async function markAllNotificationsRead() {
@@ -82,7 +98,10 @@ export function useMyNotifications() {
     if (consumers === 1) { connect(); load(); }
     return () => {
       consumers -= 1;
-      if (consumers === 0) disconnect();
+      if (consumers === 0) {
+        disconnect();
+        reset();
+      }
     };
   }, []);
 

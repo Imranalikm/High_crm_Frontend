@@ -10,6 +10,7 @@ import { ClientBottomNav } from './ClientBottomNav';
 import { InstallPrompt } from '@/shared/features/pwa/InstallPrompt';
 import { OfflineBar } from '@/shared/features/pwa/OfflineBar';
 import { UpdateBanner } from '@/shared/features/app-update/UpdateBanner';
+import { AnnouncementPopup } from '@/client/features/announcements/AnnouncementPopup';
 
 // Bump the suffix to roll a new default out to everyone once.
 const DEFAULT_THEME_FLAG = 'client-default-theme-v1';
@@ -62,6 +63,7 @@ export function ClientLayout() {
       {isMobile && <ClientBottomNav />}
       <InstallPrompt />
       <UpdateBanner />
+      <AnnouncementPopup />
     </div>
   );
 }
